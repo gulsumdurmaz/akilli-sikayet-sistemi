@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Akıllı Kampüs | Yönetim Paneli</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17233b;
+            --muted: #71809a;
+            --line: #e6ebf2;
+            --surface: #fff;
+            --canvas: #f4f7fb;
+            --blue: #315ee8;
+            --blue-dark: #244bc4;
+            --green: #16835d;
+            --red: #c44450;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--canvas); }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .layout { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
+        aside { padding: 28px 18px; background: #15213a; color: white; }
+        .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 30px; }
+        .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: #315ee8; font-weight: 800; }
+        .brand strong { display: block; font-size: 15px; }
+        .brand small { display: block; margin-top: 4px; color: #a9b5cb; font-size: 12px; }
+        .nav-label { padding: 0 12px; margin: 12px 0 8px; color: #8795ae; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .nav-button { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 10px; padding: 12px; margin: 4px 0; color: #c7d0e0; background: transparent; text-align: left; }
+        .nav-button:hover, .nav-button.active { color: #fff; background: #263757; }
+        .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+        .sidebar-note { position: sticky; top: calc(100vh - 110px); margin: 44px 8px 0; color: #9eabc1; font-size: 12px; line-height: 1.6; }
+        main { min-width: 0; padding: 38px clamp(20px, 5vw, 64px); }
+        .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
+        .eyebrow { margin: 0 0 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.03em; }
+        .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
+        .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 9px; padding: 11px 15px; font-weight: 700; transition: .15s ease; }
+        .button-primary { color: white; background: var(--blue); box-shadow: 0 5px 12px #315ee82b; }
+        .button-primary:hover { background: var(--blue-dark); }
+        .button-quiet { border-color: var(--line); color: var(--ink); background: white; }
+        .button-quiet:hover { background: #f7f9fc; }
+        .button-danger { color: var(--red); background: #fff4f4; }
+        .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+        .result-count { color: var(--muted); font-size: 13px; }
+        .search { width: min(100%, 340px); position: relative; }
+        .search input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px 11px 38px; outline: none; background: white; }
+        .search input:focus, .field input:focus, .field select:focus { border-color: #8da7ff; box-shadow: 0 0 0 3px #315ee81a; }
+        .search span { position: absolute; top: 10px; left: 13px; color: #8491a7; }
+        .table-card { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 8px 28px #17233b08; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 14px 18px; color: #8390a5; background: #fbfcfe; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        td { padding: 16px 18px; border-top: 1px solid #edf0f5; font-size: 13px; }
+        tbody tr:hover { background: #fafcff; }
+        .record-name { font-weight: 700; }
+        .muted { color: var(--muted); }
+        .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 9px; color: #4a5b74; background: #f0f3f8; font-size: 11px; font-weight: 700; }
+        .pill-active { color: var(--green); background: #eaf7f1; }
+        .actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .action-button { border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; color: #52617a; background: white; font-size: 12px; font-weight: 700; }
+        .action-button:hover { border-color: #c9d4e5; color: var(--blue); }
+        .action-button.delete:hover { border-color: #f0c4c7; color: var(--red); }
+        .empty, .loading { padding: 46px 20px; color: var(--muted); text-align: center; }
+        .empty strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 14px; }
+        dialog { width: min(460px, calc(100vw - 28px)); border: 0; border-radius: 15px; padding: 0; box-shadow: 0 24px 80px #10204440; }
+        dialog::backdrop { background: #15213a80; backdrop-filter: blur(2px); }
+        .dialog-head, .dialog-body, .dialog-foot { padding: 20px 24px; }
+        .dialog-head { border-bottom: 1px solid var(--line); }
+        .dialog-head h2 { margin: 0; font-size: 20px; }
+        .dialog-body { display: grid; gap: 16px; }
+        .field { display: grid; gap: 7px; color: #43516a; font-size: 12px; font-weight: 700; }
+        .field input, .field select { width: 100%; border: 1px solid #dfe5ed; border-radius: 8px; padding: 10px 11px; outline: none; background: white; }
+        .checkbox-field { display: flex; align-items: center; gap: 9px; color: #43516a; font-size: 13px; }
+        .checkbox-field input { width: 16px; height: 16px; accent-color: var(--blue); }
+        .dialog-foot { display: flex; justify-content: flex-end; gap: 9px; border-top: 1px solid var(--line); background: #fbfcfe; }
+        .toast { position: fixed; right: 24px; bottom: 24px; z-index: 3; max-width: min(420px, calc(100vw - 48px)); border-radius: 10px; padding: 13px 16px; color: white; background: #1c2b47; box-shadow: 0 10px 30px #17233b30; font-size: 13px; }
+        .toast.error { background: #a93642; }
+        .toast[hidden] { display: none; }
+        .scope-note { margin: 17px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            aside { padding: 15px 16px; }
+            .brand { padding: 0 3px 14px; }
+            .nav-label, .sidebar-note { display: none; }
+            nav { display: flex; gap: 8px; }
+            .nav-button { width: auto; margin: 0; padding: 9px 12px; }
+            main { padding: 27px 16px; }
+            .topline { align-items: flex-start; }
+            .toolbar { align-items: stretch; flex-direction: column-reverse; }
+            .search { width: 100%; }
+            .table-card { overflow-x: auto; }
+            table { min-width: 620px; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside>
+        <div class="brand">
+            <div class="brand-mark">A</div>
+            <div><strong>Akıllı Kampüs</strong><small>Şikâyet ve talep sistemi</small></div>
+        </div>
+        <div class="nav-label">Yönetim</div>
+        <nav aria-label="Yönetim menüsü">
+            <button class="nav-button active" type="button" data-section="birimler"><span class="nav-icon">▦</span>Birimler</button>
+            <button class="nav-button" type="button" data-section="kategoriler"><span class="nav-icon">◇</span>Kategoriler</button>
+        </nav>
+        <p class="sidebar-note">Yönetim alanı<br>Birim ve kategori kayıtları</p>
+    </aside>
+    <main>
+        <div class="topline">
+            <div>
+                <p class="eyebrow">Yönetim paneli</p>
+                <h1 id="page-title">Birimler</h1>
+                <p class="subtitle" id="page-subtitle">Kampüs birimlerini ve hiyerarşilerini yönetin.</p>
+            </div>
+            <button class="button button-primary" id="add-button" type="button"><span>＋</span> Yeni birim</button>
+        </div>
+        <div class="toolbar">
+            <span class="result-count" id="result-count">Kayıtlar yükleniyor...</span>
+            <label class="search"><span>⌕</span><input id="search-input" type="search" placeholder="Birimlerde ara..." aria-label="Kayıtlarda ara"></label>
+        </div>
+        <div class="table-card">
+            <table>
+                <thead id="table-head"></thead>
+                <tbody id="table-body"><tr><td class="loading" colspan="4">Kayıtlar yükleniyor...</td></tr></tbody>
+            </table>
+        </div>
+        <p class="scope-note">Bu ilk arayüz birim ve kategori yönetimini içerir. Giriş, yetkilendirme ve şikâyet ekranları ekip planındaki sonraki geliştirmelerdir.</p>
+    </main>
+</div>
+
+<dialog id="record-dialog">
+    <form id="record-form">
+        <div class="dialog-head"><h2 id="dialog-title">Yeni kayıt</h2></div>
+        <div class="dialog-body">
+            <div id="unit-fields">
+                <label class="field">Birim adı
+                    <input id="unit-name" name="name" maxlength="100" required autocomplete="off">
+                </label>
+                <label class="field">Üst birim
+                    <select id="unit-parent"><option value="">Üst birim yok</option></select>
+                </label>
+            </div>
+            <div id="category-fields" hidden>
+                <label class="field">Kategori adı
+                    <input id="category-name" name="categoryName" maxlength="100" autocomplete="off">
+                </label>
+                <label class="field">Sorumlu birim
+                    <select id="category-unit"></select>
+                </label>
+                <label class="field">SLA süresi (saat)
+                    <input id="category-sla" type="number" min="1" step="1" value="24">
+                </label>
+                <label class="checkbox-field"><input id="category-active" type="checkbox" checked> Aktif</label>
+            </div>
+        </div>
+        <div class="dialog-foot">
+            <button class="button button-quiet" id="cancel-button" type="button">Vazgeç</button>
+            <button class="button button-primary" id="save-button" type="submit">Kaydet</button>
+        </div>
+    </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+    const state = { section: "birimler", units: [], unitsLoaded: false, editingId: null, toastTimer: null };
+    const tableHead = document.getElementById("table-head");
+    const tableBody = document.getElementById("table-body");
+    const dialog = document.getElementById("record-dialog");
+    const form = document.getElementById("record-form");
+    const toast = document.getElementById("toast");
+
+    async function api(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
+        });
+        if (response.status === 204) return null;
+        const body = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(body?.detail || body?.message || `İstek başarısız (HTTP ${response.status}).`);
+        return body;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+    }
+
+    function showToast(message, isError = false) {
+        window.clearTimeout(state.toastTimer);
+        toast.textContent = message;
+        toast.classList.toggle("error", isError);
+        toast.hidden = false;
+        state.toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3500);
+    }
+
+    async function loadUnits() {
+        state.units = await api("/api/birimler");
+        state.unitsLoaded = true;
+        return state.units;
+    }
+
+    function renderUnits(units) {
+        tableHead.innerHTML = "<tr><th>Birim</th><th>Üst birim</th><th>ID</th><th></th></tr>";
+        document.getElementById("result-count").textContent = `${units.length} birim`;
+        tableBody.innerHTML = units.length ? units.map(unit => `
+            <tr>
+                <td><span class="record-name">${escapeHtml(unit.ad)}</span></td>
+                <td>${unit.ustBirimAdi ? `<span class="pill">${escapeHtml(unit.ustBirimAdi)}</span>` : '<span class="muted">Ana birim</span>'}</td>
+                <td class="muted">#${unit.id}</td>
+                <td><div class="actions">
+                    <button class="action-button" type="button" data-action="edit" data-id="${unit.id}">Düzenle</button>
+                    <button class="action-button delete" type="button" data-action="delete" data-id="${unit.id}">Sil</button>
+                </div></td>
+            </tr>`).join("") : '<tr><td class="empty" colspan="4"><strong>Kayıt bulunamadı</strong>Arama ölçütünü değiştirebilir veya yeni birim ekleyebilirsiniz.</td></tr>';
+    }
+
+    function renderCategories(categories) {
+        tableHead.innerHTML = "<tr><th>Kategori</th><th>Sorumlu birim</th><th>SLA</th><th>Durum</th><th></th></tr>";
+        document.getElementById("result-count").textContent = `${categories.length} kategori`;
+        tableBody.innerHTML = categories.length ? categories.map(category => `
+            <tr>
+                <td><span class="record-name">${escapeHtml(category.ad)}</span></td>
+                <td>${escapeHtml(category.varsayilanBirimAdi)}</td>
+                <td><span class="pill">${category.slaSaat} saat</span></td>
+                <td><span class="pill ${category.aktif ? "pill-active" : ""}">${category.aktif ? "Aktif" : "Pasif"}</span></td>
+                <td><div class="actions">
+                    <button class="action-button" type="button" data-action="edit" data-id="${category.id}">Düzenle</button>
+                    <button class="action-button delete" type="button" data-action="delete" data-id="${category.id}">Sil</button>
+                </div></td>
+            </tr>`).join("") : '<tr><td class="empty" colspan="5"><strong>Kayıt bulunamadı</strong>Arama ölçütünü değiştirebilir veya yeni kategori ekleyebilirsiniz.</td></tr>';
+    }
+
+    async function refresh() {
+        const query = document.getElementById("search-input").value.trim();
+        const suffix = query ? `?q=${encodeURIComponent(query)}` : "";
+        tableBody.innerHTML = `<tr><td class="loading" colspan="${state.section === "birimler" ? 4 : 5}">Kayıtlar yükleniyor...</td></tr>`;
+        try {
+            if (state.section === "birimler") {
+                renderUnits(await api(`/api/birimler${suffix}`));
+            } else {
+                renderCategories(await api(`/api/kategoriler${suffix}`));
+            }
+        } catch (error) {
+            tableBody.innerHTML = `<tr><td class="empty" colspan="${state.section === "birimler" ? 4 : 5}"><strong>Veriler alınamadı</strong>${escapeHtml(error.message)}</td></tr>`;
+            document.getElementById("result-count").textContent = "Bağlantı hatası";
+        }
+    }
+
+    function setSection(section) {
+        state.section = section;
+        const units = section === "birimler";
+        document.getElementById("page-title").textContent = units ? "Birimler" : "Kategoriler";
+        document.getElementById("page-subtitle").textContent = units
+            ? "Kampüs birimlerini ve hiyerarşilerini yönetin."
+            : "Şikâyet kategorilerini, sorumlu birimleri ve SLA sürelerini yönetin.";
+        document.getElementById("add-button").innerHTML = `<span>＋</span> Yeni ${units ? "birim" : "kategori"}`;
+        document.getElementById("search-input").placeholder = units ? "Birimlerde ara..." : "Kategorilerde ara...";
+        document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.section === section));
+        refresh();
+    }
+
+    function populateUnitSelects(selectedUnitId = "", editingUnitId = null) {
+        const selectableUnits = state.units.filter(unit => unit.id !== editingUnitId);
+        const options = selectableUnits.map(unit => `<option value="${unit.id}">${escapeHtml(unit.ad)}</option>`).join("");
+        document.getElementById("unit-parent").innerHTML = `<option value="">Üst birim yok</option>${options}`;
+        document.getElementById("category-unit").innerHTML = options || '<option value="">Önce birim ekleyin</option>';
+        if (selectedUnitId) {
+            document.getElementById("category-unit").value = String(selectedUnitId);
+        }
+    }
+
+    async function openEditor(record = null) {
+        try {
+            if (!state.unitsLoaded) await loadUnits();
+            state.editingId = record?.id ?? null;
+            const units = state.section === "birimler";
+            document.getElementById("unit-fields").hidden = !units;
+            document.getElementById("category-fields").hidden = units;
+            document.getElementById("unit-name").required = units;
+            document.getElementById("category-name").required = !units;
+            document.getElementById("category-unit").required = !units;
+            document.getElementById("dialog-title").textContent = `${record ? "Kaydı düzenle" : "Yeni"} ${units ? "birim" : "kategori"}`;
+            form.reset();
+            populateUnitSelects(units ? "" : record?.varsayilanBirimId ?? "", units ? record?.id ?? null : null);
+            if (units) {
+                document.getElementById("unit-name").value = record?.ad ?? "";
+                document.getElementById("unit-parent").value = record?.ustBirimId ?? "";
+            } else {
+                document.getElementById("category-name").value = record?.ad ?? "";
+                document.getElementById("category-sla").value = record?.slaSaat ?? 24;
+                document.getElementById("category-active").checked = record?.aktif ?? true;
+            }
+            dialog.showModal();
+            (units ? document.getElementById("unit-name") : document.getElementById("category-name")).focus();
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    }
+
+    async function deleteRecord(id) {
+        const label = state.section === "birimler" ? "birimi" : "kategoriyi";
+        if (!window.confirm(`Bu ${label} silmek istediğinize emin misiniz?`)) return;
+        try {
+            await api(`/api/${state.section}/${id}`, { method: "DELETE" });
+            showToast("Kayıt silindi.");
+            await refresh();
+            if (state.section === "birimler") state.unitsLoaded = false;
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => setSection(button.dataset.section)));
+    document.getElementById("add-button").addEventListener("click", () => openEditor());
+    document.getElementById("cancel-button").addEventListener("click", () => dialog.close());
+    document.getElementById("search-input").addEventListener("input", () => {
+        window.clearTimeout(state.searchTimer);
+        state.searchTimer = window.setTimeout(refresh, 220);
+    });
+    tableBody.addEventListener("click", async event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const id = Number(button.dataset.id);
+        try {
+            if (button.dataset.action === "delete") {
+                await deleteRecord(id);
+                return;
+            }
+            const records = state.section === "birimler" ? await api("/api/birimler") : await api("/api/kategoriler");
+            const record = records.find(item => item.id === id);
+            if (!record) throw new Error("Düzenlenecek kayıt bulunamadı.");
+            if (state.section === "birimler") {
+                state.units = records;
+                state.unitsLoaded = true;
+            }
+            await openEditor(record);
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    });
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const units = state.section === "birimler";
+        const body = units ? {
+            ad: document.getElementById("unit-name").value.trim(),
+            ustBirimId: document.getElementById("unit-parent").value ? Number(document.getElementById("unit-parent").value) : null
+        } : {
+            ad: document.getElementById("category-name").value.trim(),
+            varsayilanBirimId: Number(document.getElementById("category-unit").value),
+            slaSaat: Number(document.getElementById("category-sla").value),
+            aktif: document.getElementById("category-active").checked
+        };
+        const path = `/api/${state.section}${state.editingId ? `/${state.editingId}` : ""}`;
+        try {
+            await api(path, { method: state.editingId ? "PUT" : "POST", body: JSON.stringify(body) });
+            dialog.close();
+            if (units) state.unitsLoaded = false;
+            showToast("Kayıt başarıyla kaydedildi.");
+            await refresh();
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    });
+
+    setSection("birimler");
+</script>
+</body>
+</html>
