@@ -21,7 +21,11 @@ public class TestUserPasswordInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        List<String> testEmails = List.of("admin@gazi.edu.tr", "yapi@gazi.edu.tr", "ogrenci@gazi.edu.tr");
+       List<String> testEmails = List.of(
+                "admin@gazi.edu.tr",
+                "destek@gazi.edu.tr",
+                "ogrenci@gazi.edu.tr"
+        );
         for (String email : testEmails) {
             kullaniciRepository.findByEmail(email).ifPresent(k -> {
                 if ("gecici_hash".equals(k.sifreHash())) {

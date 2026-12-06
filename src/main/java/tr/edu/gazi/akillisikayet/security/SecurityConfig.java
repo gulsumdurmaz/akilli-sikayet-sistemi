@@ -50,12 +50,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/birimler/**", "/api/kategoriler/**").authenticated()
                         .requestMatchers("/api/birimler/**", "/api/kategoriler/**").hasRole("YONETICI")
                         // SLA devretme ve raporlar sadece yoneticiye acik
-                        .requestMatchers("/api/raporlar/**", "/api/sikayetler/sla-devret").hasRole("YONETICI")
+                        // Sikayet olusturma ve destek verme sadece bildiren rolune acik
+                        .requestMatchers(HttpMethod.POST, "/api/sikayetler", "/api/sikayetler/*/destek").hasRole("BILDIREN")
                         // Durum guncelleme, birim aktarimi ve yanit yazma gorevli veya yoneticiye acik
                         .requestMatchers(HttpMethod.PUT, "/api/sikayetler/*/durum", "/api/sikayetler/*/birim")
                                 .hasAnyRole("GOREVLI", "YONETICI")
                         .requestMatchers(HttpMethod.POST, "/api/sikayetler/*/yanitlar")
                                 .hasAnyRole("GOREVLI", "YONETICI")
+                        .requestMatchers(HttpMethod.POST, "/api/sikayetler", "/api/sikayetler/*/destek").hasRole("BILDIREN")
                         // Diger tum /api istekleri giris gerektirir
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()

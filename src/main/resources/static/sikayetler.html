@@ -3,136 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Şikâyet ve Talep Paneli</title>
+    <title>Kampüs Talep ve Çözüm Paneli</title>
     <style>
         :root {
-            --bg: #f8fafc;
+            --bg: #fcf8fa;
             --card: #ffffff;
-            --nav: #0f172a;
-            --primary: #1d4ed8;
-            --primary-hover: #1e40af;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --danger: #dc2626;
-            --warning: #d97706;
-            --success: #16a34a;
+            --primary: #933c5d;
+            --primary-hover: #7a2f4b;
+            --primary-soft: #f9ebf0;
+            --text: #2a1f26;
+            --muted: #75626d;
+            --border: #efe3e8;
+            --rose-bg: #fdecef;
+            --rose-text: #b42348;
+            --amber-bg: #fef6e6;
+            --amber-text: #b26018;
+            --mint-bg: #eaf7f1;
+            --mint-text: #1b7352;
+            --indigo-bg: #f3edfa;
+            --indigo-text: #6b3fa0;
         }
         * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); }
+
         header {
-            background: var(--nav);
-            color: #fff;
-            padding: 14px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
         }
-        .brand { font-size: 1.1rem; font-weight: 700; }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .brand-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f9ebf0 0%, #f1e8fa 100%);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
         .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .role-pill {
-            background: #1e293b;
-            border: 1px solid #334155;
-            padding: 5px 10px;
+            background: #f7f0f3;
+            color: #4a3943;
+            padding: 6px 13px;
             border-radius: 999px;
             font-size: 0.82rem;
+            font-weight: 600;
         }
-        .container { max-width: 1260px; margin: 22px auto; padding: 0 18px 40px; }
-        .grid { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
+
+        .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 48px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 780px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(147, 60, 93, 0.03);
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+        .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); }
+        .stat-open .stat-value { color: var(--rose-text); }
+        .stat-prog .stat-value { color: var(--amber-text); }
+        .stat-done .stat-value { color: var(--mint-text); }
+
+        .grid { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
         @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 18px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-            margin-bottom: 18px;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(147, 60, 93, 0.04);
+            margin-bottom: 20px;
         }
-        h2 { margin: 0 0 14px; font-size: 1.05rem; }
-        h3 { margin: 16px 0 8px; font-size: 0.95rem; }
-        label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+        h2 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+        h3 { margin: 18px 0 10px; font-size: 0.94rem; font-weight: 700; color: #4a3943; }
+
+        label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #5c4954; }
         input, select, textarea {
             width: 100%;
-            padding: 9px 11px;
+            padding: 10px 12px;
             border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-bottom: 12px;
+            border-radius: 10px;
+            margin-bottom: 13px;
             font-size: 0.9rem;
+            background: #fffcfd;
+            color: var(--text);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(147, 60, 93, 0.12);
             background: #fff;
         }
-        textarea { resize: vertical; min-height: 85px; }
+        textarea { resize: vertical; min-height: 90px; }
+
         .btn {
             border: none;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 0.86rem;
+            border-radius: 10px;
+            padding: 9px 15px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            transition: all 0.15s ease;
         }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-hover); }
-        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-        .btn-outline:hover { background: #f1f5f9; }
-        .btn-warning { background: var(--warning); color: #fff; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-        .btn-full { width: 100%; justify-content: center; }
+        .btn-soft { background: var(--primary-soft); color: var(--primary); }
+        .btn-soft:hover { background: #f3dce5; }
+        .btn-outline { background: #fff; color: #4a3943; border: 1px solid var(--border); }
+        .btn-outline:hover { background: #fcf8fa; border-color: #d8a3b7; color: var(--primary); }
+        .btn-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #f6dfa8; }
+        .btn-amber:hover { background: #fdecce; }
+        .btn-rose { background: var(--rose-bg); color: var(--rose-text); border: 1px solid #f7cad6; }
+        .btn-rose:hover { background: #fadce3; }
+        .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
+        .btn-full { width: 100%; justify-content: center; padding: 11px; }
+
         .toolbar {
             display: grid;
-            grid-template-columns: 1fr 150px 140px auto;
+            grid-template-columns: 1fr 170px 150px auto;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
         @media (max-width: 720px) { .toolbar { grid-template-columns: 1fr; } }
         .toolbar input, .toolbar select { margin-bottom: 0; }
+
         .toast {
             display: none;
-            padding: 11px 14px;
-            border-radius: 9px;
-            margin-bottom: 16px;
-            font-size: 0.9rem;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 0.89rem;
             font-weight: 500;
         }
-        .toast.info { display: block; background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
-        .toast.success { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .toast.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .toast.info { display: block; background: var(--indigo-bg); color: var(--indigo-text); border: 1px solid #dfd1f2; }
+        .toast.success { display: block; background: var(--mint-bg); color: var(--mint-text); border: 1px solid #bae6d2; }
+        .toast.error { display: block; background: var(--rose-bg); color: var(--rose-text); border: 1px solid #f7cad6; }
+
         .ticket {
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
+            border-radius: 14px;
+            padding: 16px 18px;
             margin-bottom: 12px;
-            background: #fff;
+            background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .ticket-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-        .ticket-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 4px; }
-        .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+        .ticket:hover { border-color: #dfc2ce; box-shadow: 0 6px 18px rgba(147, 60, 93, 0.06); }
+        .ticket-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+        .ticket-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 6px; color: var(--text); }
+        .ticket-desc { margin: 6px 0 10px; font-size: 0.9rem; color: #4a3943; line-height: 1.48; }
+        .meta { font-size: 0.81rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+        .meta b { color: #5c4954; font-weight: 600; }
+
         .badge {
             display: inline-block;
-            padding: 3px 9px;
+            padding: 4px 10px;
             border-radius: 999px;
             font-size: 0.75rem;
             font-weight: 700;
-            text-transform: uppercase;
         }
-        .b-acik { background: #fee2e2; color: #b91c1c; }
-        .b-inceleniyor { background: #fef3c7; color: #b45309; }
-        .b-cozuldu { background: #dcfce7; color: #15803d; }
-        .b-link { background: #e0e7ff; color: #3730a3; }
-        .ticket-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .b-acik { background: var(--rose-bg); color: var(--rose-text); }
+        .b-inceleniyor { background: var(--amber-bg); color: var(--amber-text); }
+        .b-cozuldu { background: var(--mint-bg); color: var(--mint-text); }
+        .b-link { background: var(--indigo-bg); color: var(--indigo-text); }
+
+        .ticket-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
         table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-        th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-        th { background: #f1f5f9; font-weight: 700; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { background: #faf4f7; font-weight: 700; color: #5c4954; font-size: 0.8rem; }
+
         .hidden { display: none !important; }
+
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(42, 31, 38, 0.42);
+            backdrop-filter: blur(3px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -142,39 +219,78 @@
         .modal {
             background: #fff;
             width: 100%;
-            max-width: 780px;
+            max-width: 760px;
             max-height: 90vh;
             overflow-y: auto;
-            border-radius: 14px;
-            padding: 22px;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 60px rgba(42, 31, 38, 0.18);
         }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .box-muted { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+        .box-soft { background: #fcf8fa; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
         .inline-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
-        .list-item { border-left: 3px solid var(--primary); padding: 6px 10px; margin-bottom: 8px; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: 0.86rem; }
+        .list-item {
+            border-left: 3px solid #d8a3b7;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: #fcf8fa;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand">Akıllı Şikâyet ve Talep Yönetimi</div>
+    <div class="brand">
+        <span class="brand-dot">✦</span>
+        <span>Kampüs Talep ve Çözüm Portalı</span>
+    </div>
     <div class="nav-right">
         <span class="role-pill" id="userInfo">Yükleniyor...</span>
         <a id="adminUiLink" href="/index.html" class="btn btn-outline btn-sm hidden">Birim & Kategori Yönetimi</a>
-        <button id="slaBtn" class="btn btn-warning btn-sm hidden" onclick="runSlaDevret()">SLA Devret (SP)</button>
-        <button class="btn btn-danger btn-sm" onclick="logout()">Çıkış Yap</button>
+        <button id="slaBtn" class="btn btn-amber btn-sm hidden" onclick="runSlaDevret()">Gecikenleri Üst Birime Aktar</button>
+        <button class="btn btn-rose btn-sm" onclick="logout()">Çıkış Yap</button>
     </div>
 </header>
 
 <div class="container">
     <div id="toast" class="toast"></div>
 
-    <div class="grid">
-        <!-- SOL KOLON: YENI SIKAYET OLUSTURMA -->
-        <div class="card">
-            <h2>Yeni Şikâyet / Talep Oluştur</h2>
+    <!-- OZET ISTATISTIKLER -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Toplam Talep</div>
+            <div class="stat-value" id="stTotal">0</div>
+        </div>
+        <div class="stat-card stat-open">
+            <div class="stat-label">Açık</div>
+            <div class="stat-value" id="stOpen">0</div>
+        </div>
+        <div class="stat-card stat-prog">
+            <div class="stat-label">İnceleniyor</div>
+            <div class="stat-value" id="stProg">0</div>
+        </div>
+        <div class="stat-card stat-done">
+            <div class="stat-label">Çözüldü</div>
+            <div class="stat-value" id="stDone">0</div>
+        </div>
+    </div>
+
+    <div id="mainGrid" class="grid">
+        <!-- SOL KOLON: YENI TALEP FORMU (SADECE BILDIREN) -->
+        <div id="createCard" class="card">
+            <h2>Yeni Talep Oluştur</h2>
             <form id="createForm">
-                <label for="fKategori">Kategori</label>
+                <label for="fKategori">Konu / Kategori</label>
                 <select id="fKategori" required></select>
 
                 <label for="fBaslik">Başlık</label>
@@ -184,23 +300,26 @@
                 <input id="fKonum" type="text" maxlength="150" placeholder="Örn: Merkez Kütüphane" required>
 
                 <label for="fMetin">Açıklama</label>
-                <textarea id="fMetin" placeholder="Sorunu detaylandırın..." required></textarea>
+                <textarea id="fMetin" placeholder="Yaşadığınız sorunu kısaca açıklayın..." required></textarea>
 
-                <button class="btn btn-primary btn-full" type="submit">Şikâyeti Gönder</button>
+                <button class="btn btn-primary btn-full" type="submit">Talebi Gönder</button>
             </form>
         </div>
 
-        <!-- SAG KOLON: SIKAYET LISTESI -->
+        <!-- SAG KOLON: TALEP LISTESI VE RAPORLAR -->
         <div>
             <div class="card">
-                <h2>Şikâyet Akışı</h2>
+                <h2 id="listHeading">Talepler</h2>
                 <div class="toolbar">
-                    <input id="filterQ" type="text" placeholder="Başlık, metin veya konum ara...">
+                    <input id="filterQ" type="text" placeholder="Başlık, açıklama veya konum ara...">
+                    <!-- Bildiren icin kapsam filtresi -->
                     <select id="filterKapsam">
-                        <option value="">Varsayılan Görünüm</option>
+                        <option value="">Tüm Kampüs Talepleri</option>
                         <option value="benim">Benim Taleplerim</option>
-                        <option value="tumu">Tüm Talepler</option>
                     </select>
+                    <!-- Gorevli ve Yonetici icin birim filtresi -->
+                    <select id="filterBirim" class="hidden"></select>
+
                     <select id="filterDurum">
                         <option value="">Tüm Durumlar</option>
                         <option value="acik">Açık</option>
@@ -209,34 +328,34 @@
                     </select>
                     <button class="btn btn-primary" type="button" onclick="loadSikayetler()">Filtrele</button>
                 </div>
-                <div id="sikayetList">Yükleniyor...</div>
+                <div id="sikayetList" class="empty-state">Yükleniyor...</div>
             </div>
 
             <!-- YONETICI RAPORLARI -->
             <div id="raporSection" class="card hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <h2 style="margin:0;">Yönetici Raporları (PostgreSQL Fonksiyonları)</h2>
-                    <button class="btn btn-outline btn-sm" onclick="loadRaporlar()">Raporları Yenile</button>
+                    <h2 style="margin:0;">Yönetici Raporları</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadRaporlar()">Yenile</button>
                 </div>
 
-                <h3>Birim Performans ve SLA Raporu</h3>
+                <h3>Birim Performans Özeti</h3>
                 <div style="overflow-x:auto;">
                     <table>
                         <thead>
                         <tr>
-                            <th>Birim</th><th>Toplam</th><th>Açık</th><th>İncelenen</th><th>Çözülen</th><th>SLA Aşan</th>
+                            <th>Birim</th><th>Toplam</th><th>Açık</th><th>İncelenen</th><th>Çözülen</th><th>Geciken</th>
                         </tr>
                         </thead>
                         <tbody id="birimRaporBody"></tbody>
                     </table>
                 </div>
 
-                <h3>Konum ve Kategori Yoğunluk Raporu</h3>
+                <h3>Konum ve Kategori Yoğunluğu</h3>
                 <div style="overflow-x:auto;">
                     <table>
                         <thead>
                         <tr>
-                            <th>Konum</th><th>Kategori</th><th>Ana Talep</th><th>Toplam Destek</th><th>Maks. Öncelik</th>
+                            <th>Konum</th><th>Kategori</th><th>Ana Talep</th><th>Toplam Destek</th><th>En Yüksek Öncelik</th>
                         </tr>
                         </thead>
                         <tbody id="yogunlukRaporBody"></tbody>
@@ -248,10 +367,10 @@
 </div>
 
 <!-- DETAY MODALI -->
-<div id="detailModal" class="modal-backdrop hidden">
+<div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeModal()">
     <div class="modal">
         <div class="modal-head">
-            <h2 id="mTitle" style="margin:0;">Şikâyet Detayı</h2>
+            <h2 id="mTitle" style="margin:0;">Talep Detayı</h2>
             <button class="btn btn-outline btn-sm" onclick="closeModal()">Kapat</button>
         </div>
         <div id="mBody"></div>
@@ -277,6 +396,11 @@
         return new Date(iso).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
     }
 
+    function formatDurum(durum) {
+        const map = { acik: "Açık", inceleniyor: "İnceleniyor", cozuldu: "Çözüldü" };
+        return map[durum] || durum;
+    }
+
     function showToast(msg, type = "info") {
         const t = document.getElementById("toast");
         t.textContent = msg;
@@ -293,6 +417,13 @@
         }
     }
 
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+    });
+    document.getElementById("filterQ").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadSikayetler();
+    });
+
     async function init() {
         const meRes = await fetch("/api/auth/me");
         if (!meRes.ok) {
@@ -300,8 +431,22 @@
             return;
         }
         currentUser = await meRes.json();
+
+        const rolLabels = {
+            yonetici: "Yönetici",
+            gorevli: "Çözüm Masası",
+            bildiren: "Bildiren"
+        };
         document.getElementById("userInfo").textContent =
-            `${currentUser.ad} (${currentUser.rol.toUpperCase()})`;
+            `${currentUser.ad} • ${rolLabels[currentUser.rol] || currentUser.rol}`;
+
+        if (currentUser.rol !== "bildiren") {
+            document.getElementById("createCard").classList.add("hidden");
+            document.getElementById("mainGrid").style.gridTemplateColumns = "1fr";
+            document.getElementById("filterKapsam").classList.add("hidden");
+            document.getElementById("filterBirim").classList.remove("hidden");
+            document.getElementById("listHeading").textContent = "Gelen Talepler";
+        }
 
         if (currentUser.rol === "yonetici") {
             document.getElementById("adminUiLink").classList.remove("hidden");
@@ -322,7 +467,7 @@
         const list = await res.json();
         const select = document.getElementById("fKategori");
         select.innerHTML = list.map(k =>
-            `<option value="${k.id}">${escapeHtml(k.ad)} (SLA: ${k.slaSaat ?? "-"} saat)</option>`
+            `<option value="${k.id}">${escapeHtml(k.ad)}</option>`
         ).join("");
     }
 
@@ -330,26 +475,44 @@
         const res = await fetch("/api/birimler");
         if (!res.ok) return;
         birimler = await res.json();
+        const filterBirim = document.getElementById("filterBirim");
+        filterBirim.innerHTML = `<option value="">Tüm Birimler</option>` +
+            birimler.map(b => `<option value="${b.id}">${escapeHtml(b.ad)}</option>`).join("");
+    }
+
+    function updateStats(list) {
+        document.getElementById("stTotal").textContent = list.length;
+        document.getElementById("stOpen").textContent = list.filter(s => s.durum === "acik").length;
+        document.getElementById("stProg").textContent = list.filter(s => s.durum === "inceleniyor").length;
+        document.getElementById("stDone").textContent = list.filter(s => s.durum === "cozuldu").length;
     }
 
     async function loadSikayetler() {
         const params = new URLSearchParams();
         const q = document.getElementById("filterQ").value.trim();
-        const kapsam = document.getElementById("filterKapsam").value;
         const durum = document.getElementById("filterDurum").value;
         if (q) params.set("q", q);
-        if (kapsam) params.set("kapsam", kapsam);
         if (durum) params.set("durum", durum);
+
+        if (currentUser.rol === "bildiren") {
+            const kapsam = document.getElementById("filterKapsam").value;
+            if (kapsam) params.set("kapsam", kapsam);
+        } else {
+            const birimId = document.getElementById("filterBirim").value;
+            if (birimId) params.set("birimId", birimId);
+        }
 
         const res = await fetch("/api/sikayetler?" + params.toString());
         const container = document.getElementById("sikayetList");
         if (!res.ok) {
-            container.innerHTML = `<p style="color:var(--danger)">Liste alınamadı.</p>`;
+            container.innerHTML = `<div class="empty-state" style="color:var(--rose-text)">Talepler yüklenemedi.</div>`;
             return;
         }
         const list = await res.json();
+        updateStats(list);
+
         if (list.length === 0) {
-            container.innerHTML = `<p style="color:var(--muted)">Kriterlere uygun şikâyet bulunamadı.</p>`;
+            container.innerHTML = `<div class="empty-state">Seçilen filtrelere uygun talep bulunamadı.</div>`;
             return;
         }
 
@@ -365,21 +528,23 @@
                             <span><b>Bildiren:</b> ${escapeHtml(s.bildirenAdi)}</span>
                         </div>
                     </div>
-                    <div style="text-align:right; white-space:nowrap;">
-                        <span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(s.durum)}</span>
-                        ${s.anaSikayetId ? `<span class="badge b-link">Ana: #${s.anaSikayetId}</span>` : ""}
+                    <div style="display:flex; gap:6px; align-items:center; white-space:nowrap;">
+                        ${s.anaSikayetId ? `<span class="badge b-link">Bağlı: #${s.anaSikayetId}</span>` : ""}
+                        <span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(formatDurum(s.durum))}</span>
                     </div>
                 </div>
-                <p style="margin:4px 0 8px; font-size:0.9rem;">${escapeHtml(s.metin)}</p>
+                <p class="ticket-desc">${escapeHtml(s.metin)}</p>
                 <div class="meta">
                     <span><b>Öncelik:</b> ${s.oncelik}/5</span>
                     <span><b>Destek:</b> ${s.destekSayisi}</span>
-                    <span><b>Oluşturma:</b> ${fmtDate(s.olusturma)}</span>
-                    <span><b>SLA Son Tarih:</b> ${fmtDate(s.sonTarih)}</span>
+                    <span><b>Tarih:</b> ${fmtDate(s.olusturma)}</span>
+                    <span><b>Hedef Çözüm:</b> ${fmtDate(s.sonTarih)}</span>
                 </div>
                 <div class="ticket-actions">
-                    <button class="btn btn-outline btn-sm" onclick="openDetail(${s.id})">Detay / Yanıt / Geçmiş</button>
-                    <button class="btn btn-outline btn-sm" onclick="destekle(${s.id})">👍 Ben de Yaşıyorum (${s.destekSayisi})</button>
+                    <button class="btn btn-soft btn-sm" onclick="openDetail(${s.id})">Detay ve İşlemler</button>
+                    ${currentUser.rol === "bildiren"
+                        ? `<button class="btn btn-outline btn-sm" onclick="destekle(${s.id})">👍 Ben de Yaşıyorum (${s.destekSayisi})</button>`
+                        : ""}
                 </div>
             </div>
         `).join("");
@@ -402,19 +567,18 @@
             document.getElementById("createForm").reset();
             if (created.anaSikayetId) {
                 showToast(
-                    `Şikâyet #${created.id} kaydedildi ve anlamsal benzerlik (pgvector) ile Ana Şikâyet #${created.anaSikayetId} kaydına bağlandı!`,
+                    `Talebiniz (#${created.id}) kaydedildi ve benzer olduğu için #${created.anaSikayetId} numaralı ana taleple birleştirildi.`,
                     "info"
                 );
             } else {
                 showToast(
-                    `Şikâyet #${created.id} oluşturuldu ve otomatik olarak ${created.birimAdi} birimine yönlendirildi.`,
+                    `Talebiniz (#${created.id}) ${created.birimAdi} birimine iletildi. Hedef çözüm tarihi: ${fmtDate(created.sonTarih)}`,
                     "success"
                 );
             }
             await loadSikayetler();
-            if (currentUser.rol === "yonetici") await loadRaporlar();
         } else {
-            showToast(await extractError(res, "Şikâyet oluşturulamadı."), "error");
+            showToast(await extractError(res, "Talep oluşturulamadı."), "error");
         }
     });
 
@@ -422,11 +586,10 @@
         const res = await fetch(`/api/sikayetler/${id}/destek`, { method: "POST" });
         if (res.ok) {
             const updated = await res.json();
-            showToast(`Destek eklendi! Şikâyet #${updated.id} güncel destek sayısı: ${updated.destekSayisi}`, "success");
+            showToast(`Desteğiniz kaydedildi. Talep #${updated.id} toplam destek: ${updated.destekSayisi}`, "success");
             await loadSikayetler();
-            if (currentUser.rol === "yonetici") await loadRaporlar();
         } else {
-            showToast(await extractError(res, "Bu şikâyeti zaten desteklediniz veya işlem başarısız."), "error");
+            showToast(await extractError(res, "Bu talebe zaten destek verdiniz."), "error");
         }
     }
 
@@ -434,26 +597,25 @@
         activeSikayetId = id;
         const res = await fetch(`/api/sikayetler/${id}`);
         if (!res.ok) {
-            showToast("Detay yüklenemedi.", "error");
+            showToast("Talep detayı yüklenemedi.", "error");
             return;
         }
         const d = await res.json();
         const s = d.sikayet;
-        document.getElementById("mTitle").textContent = `Şikâyet #${s.id} — ${s.baslik}`;
+        document.getElementById("mTitle").textContent = `Talep #${s.id} — ${s.baslik}`;
 
-        const canManage = currentUser.rol === "yonetici" ||
-            (currentUser.rol === "gorevli" && currentUser.birimId === s.birimId);
+        const canManage = currentUser.rol === "yonetici" || currentUser.rol === "gorevli";
 
         const manageHtml = canManage ? `
-            <div class="box-muted">
-                <h3 style="margin-top:0;">Görevli / Yönetici İşlemleri</h3>
+            <div class="box-soft">
+                <h3 style="margin-top:0;">Çözüm İşlemleri</h3>
                 <div class="inline-row">
                     <select id="mDurum" style="margin-bottom:8px;">
-                        <option value="acik" ${s.durum === "acik" ? "selected" : ""}>acik</option>
-                        <option value="inceleniyor" ${s.durum === "inceleniyor" ? "selected" : ""}>inceleniyor</option>
-                        <option value="cozuldu" ${s.durum === "cozuldu" ? "selected" : ""}>cozuldu</option>
+                        <option value="acik" ${s.durum === "acik" ? "selected" : ""}>Açık</option>
+                        <option value="inceleniyor" ${s.durum === "inceleniyor" ? "selected" : ""}>İnceleniyor</option>
+                        <option value="cozuldu" ${s.durum === "cozuldu" ? "selected" : ""}>Çözüldü</option>
                     </select>
-                    <button class="btn btn-primary btn-sm" onclick="updateDurum()">Durumu Güncelle</button>
+                    <button class="btn btn-primary btn-sm" onclick="updateDurum()">Durumu Kaydet</button>
                 </div>
                 <div class="inline-row">
                     <select id="mBirim" style="margin-bottom:8px;">
@@ -461,9 +623,9 @@
                     </select>
                     <button class="btn btn-outline btn-sm" onclick="updateBirim()">Birim Aktar</button>
                 </div>
-                <label for="mYanit">Yeni Yanıt Ekle (İlk yanıtta durum otomatik 'inceleniyor' olur)</label>
-                <textarea id="mYanit" placeholder="Çözüm veya inceleme notunuzu yazın..." style="min-height:65px;"></textarea>
-                <button class="btn btn-primary btn-sm" onclick="addYanit()">Yanıt Gönder</button>
+                <label for="mYanit">Yanıt Ekle</label>
+                <textarea id="mYanit" placeholder="İnceleme veya çözüm bilgisini yazın..." style="min-height:68px;"></textarea>
+                <button class="btn btn-primary btn-sm" onclick="addYanit()">Yanıtı Gönder</button>
             </div>
         ` : "";
 
@@ -476,41 +638,55 @@
             : `<p style="color:var(--muted); font-size:0.86rem;">Henüz yanıt eklenmedi.</p>`;
 
         const gecmisHtml = d.gecmis.length
-            ? d.gecmis.map(g => `
-                <div class="list-item">
-                    <b>${fmtDate(g.zaman)}</b> —
-                    Durum: <code>${escapeHtml(g.eskiDurum || "yok")} → ${escapeHtml(g.yeniDurum)}</code> |
-                    Birim: <code>${escapeHtml(g.eskiBirimAdi || "yok")} → ${escapeHtml(g.yeniBirimAdi || "-")}</code>
-                </div>`).join("")
-            : `<p style="color:var(--muted); font-size:0.86rem;">Geçmiş kaydı yok.</p>`;
+            ? d.gecmis.map(g => {
+                if (!g.eskiDurum && !g.eskiBirimAdi) {
+                    return `
+                        <div class="list-item">
+                            <b>${fmtDate(g.zaman)}</b> —
+                            <b>Talep oluşturuldu</b> ·
+                            Durum: <b>${escapeHtml(formatDurum(g.yeniDurum))}</b> ·
+                            Atanan Birim: <b>${escapeHtml(g.yeniBirimAdi || "-")}</b>
+                        </div>`;
+                }
+                const parcalar = [];
+                if (g.eskiDurum !== g.yeniDurum) {
+                    parcalar.push(`Durum: <b>${escapeHtml(formatDurum(g.eskiDurum))} → ${escapeHtml(formatDurum(g.yeniDurum))}</b>`);
+                }
+                if (g.eskiBirimAdi !== g.yeniBirimAdi) {
+                    parcalar.push(`Birim: <b>${escapeHtml(g.eskiBirimAdi || "-")} → ${escapeHtml(g.yeniBirimAdi || "-")}</b>`);
+                }
+                return `<div class="list-item"><b>${fmtDate(g.zaman)}</b> — ${parcalar.join(" · ")}</div>`;
+            }).join("")
+            : `<p style="color:var(--muted); font-size:0.86rem;">İşlem geçmişi bulunmuyor.</p>`;
 
-        const benzerHtml = d.benzerler.length
-            ? d.benzerler.map(b => `
+        const anlamliBenzerler = d.benzerler.filter(b => b.benzerlikSkoru >= 0.20);
+        const benzerHtml = anlamliBenzerler.length
+            ? anlamliBenzerler.map(b => `
                 <div class="list-item">
-                    <b>#${b.id} ${escapeHtml(b.baslik)}</b> (${escapeHtml(b.konum)}) —
-                    Benzerlik: <b>%${(b.benzerlikSkoru * 100).toFixed(1)}</b> |
-                    Durum: ${escapeHtml(b.durum)} | Destek: ${b.destekSayisi}
+                    <b>#${b.id} ${escapeHtml(b.baslik)}</b> (${escapeHtml(b.konum)}) ·
+                    Benzerlik: <b>%${(b.benzerlikSkoru * 100).toFixed(0)}</b> ·
+                    Durum: ${escapeHtml(formatDurum(b.durum))} · Destek: ${b.destekSayisi}
                 </div>`).join("")
-            : `<p style="color:var(--muted); font-size:0.86rem;">Benzer şikâyet bulunamadı.</p>`;
+            : `<p style="color:var(--muted); font-size:0.86rem;">Benzer başka talep bulunamadı.</p>`;
 
         document.getElementById("mBody").innerHTML = `
-            <div class="box-muted">
-                <div class="meta">
-                    <span><b>Durum:</b> <span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(s.durum)}</span></span>
+            <div class="box-soft">
+                <div class="meta" style="margin-bottom:8px;">
+                    <span><span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(formatDurum(s.durum))}</span></span>
                     <span><b>Birim:</b> ${escapeHtml(s.birimAdi)}</span>
                     <span><b>Kategori:</b> ${escapeHtml(s.kategoriAdi)}</span>
                     <span><b>Konum:</b> ${escapeHtml(s.konum)}</span>
                     <span><b>Öncelik:</b> ${s.oncelik}/5</span>
-                    <span><b>SLA:</b> ${fmtDate(s.sonTarih)}</span>
+                    <span><b>Hedef Çözüm:</b> ${fmtDate(s.sonTarih)}</span>
                 </div>
-                <p style="margin:6px 0 0;">${escapeHtml(s.metin)}</p>
+                <p style="margin:6px 0 0; line-height:1.5;">${escapeHtml(s.metin)}</p>
             </div>
             ${manageHtml}
             <h3>Yanıtlar (${d.yanitlar.length})</h3>
             ${yanitlarHtml}
-            <h3>Durum ve Birim Geçmişi (${d.gecmis.length})</h3>
+            <h3>İşlem Geçmişi (${d.gecmis.length})</h3>
             ${gecmisHtml}
-            <h3>Anlamsal Benzer Şikâyetler — pgvector (${d.benzerler.length})</h3>
+            <h3>Benzer Talepler (${anlamliBenzerler.length})</h3>
             ${benzerHtml}
         `;
 
@@ -529,7 +705,7 @@
             body: JSON.stringify({ durum })
         });
         if (res.ok) {
-            showToast("Durum güncellendi (durum_gecmisi ve bağlı şikâyet kuralları çalıştı).", "success");
+            showToast("Talep durumu güncellendi.", "success");
             await openDetail(activeSikayetId);
             await loadSikayetler();
             if (currentUser.rol === "yonetici") await loadRaporlar();
@@ -546,7 +722,7 @@
             body: JSON.stringify({ birimId })
         });
         if (res.ok) {
-            showToast("Şikâyet yeni birime aktarıldı.", "success");
+            showToast("Talep seçilen birime aktarıldı.", "success");
             await openDetail(activeSikayetId);
             await loadSikayetler();
             if (currentUser.rol === "yonetici") await loadRaporlar();
@@ -564,7 +740,7 @@
             body: JSON.stringify({ metin })
         });
         if (res.ok) {
-            showToast("Yanıt eklendi.", "success");
+            showToast("Yanıtınız kaydedildi.", "success");
             await openDetail(activeSikayetId);
             await loadSikayetler();
         } else {
@@ -575,12 +751,11 @@
     async function runSlaDevret() {
         const res = await fetch("/api/sikayetler/sla-devret", { method: "POST" });
         if (res.ok) {
-            const data = await res.json();
-            showToast(data.message || "SLA devir prosedürü çalıştırıldı.", "success");
+            showToast("Süresi dolan talepler üst birime aktarıldı.", "success");
             await loadSikayetler();
             await loadRaporlar();
         } else {
-            showToast(await extractError(res, "SLA devretme başarısız."), "error");
+            showToast(await extractError(res, "Aktarım işlemi başarısız."), "error");
         }
     }
 
@@ -593,12 +768,12 @@
             const rows = await birimRes.json();
             document.getElementById("birimRaporBody").innerHTML = rows.map(r => `
                 <tr>
-                    <td>${escapeHtml(r.birimAdi)}</td>
+                    <td><b>${escapeHtml(r.birimAdi)}</b></td>
                     <td>${r.toplamTalep}</td>
                     <td>${r.acikTalep}</td>
                     <td>${r.incelenenTalep}</td>
                     <td>${r.cozulenTalep}</td>
-                    <td style="color:${r.slaAsanTalep > 0 ? 'var(--danger)' : 'inherit'}; font-weight:700;">${r.slaAsanTalep}</td>
+                    <td style="color:${r.slaAsanTalep > 0 ? 'var(--rose-text)' : 'inherit'}; font-weight:700;">${r.slaAsanTalep}</td>
                 </tr>
             `).join("");
         }

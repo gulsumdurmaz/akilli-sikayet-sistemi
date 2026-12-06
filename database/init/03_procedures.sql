@@ -103,6 +103,7 @@ BEGIN
     WHERE s1.id = p_sikayet_id
       AND s1.embedding IS NOT NULL
       AND s2.embedding IS NOT NULL
+      AND (1 - (s1.embedding <=> s2.embedding)) >= 0.20
     ORDER BY s1.embedding <=> s2.embedding
     LIMIT p_limit;
 END;

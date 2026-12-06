@@ -56,8 +56,6 @@ public class SikayetService {
 
         if ("benim".equalsIgnoreCase(kapsam)) {
             filtreBildirenId = kullanici.id();
-        } else if ("gorevli".equals(kullanici.rolAdi()) && !"tumu".equalsIgnoreCase(kapsam)) {
-            filtreBirimId = kullanici.birimId();
         } else if ("bildiren".equals(kullanici.rolAdi()) && !"tumu".equalsIgnoreCase(kapsam)) {
             filtreSadeceAna = true;
         }
@@ -121,10 +119,10 @@ public class SikayetService {
     }
 
     private void checkBirimYetkisi(Kullanici kullanici, Sikayet sikayet) {
-        if ("gorevli".equals(kullanici.rolAdi()) && !Objects.equals(kullanici.birimId(), sikayet.birimId())) {
+        if ("bildiren".equals(kullanici.rolAdi())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Sadece kendi biriminize atanmis sikayetlerde islem yapabilirsiniz."
+                    "Bu islem yalnizca cozum masasi gorevlisi veya yonetici tarafindan yapilabilir."
             );
         }
     }
