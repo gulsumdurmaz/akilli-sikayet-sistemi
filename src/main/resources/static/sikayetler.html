@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kampüs Talep ve Çözüm Paneli</title>
+    <style>
+        :root {
+            --bg: #fcf8fa;
+            --card: #ffffff;
+            --primary: #933c5d;
+            --primary-hover: #7a2f4b;
+            --primary-soft: #f9ebf0;
+            --text: #2a1f26;
+            --muted: #75626d;
+            --border: #efe3e8;
+            --rose-bg: #fdecef;
+            --rose-text: #b42348;
+            --amber-bg: #fef6e6;
+            --amber-text: #b26018;
+            --mint-bg: #eaf7f1;
+            --mint-text: #1b7352;
+            --indigo-bg: #f3edfa;
+            --indigo-text: #6b3fa0;
+        }
+        * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .brand-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f9ebf0 0%, #f1e8fa 100%);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .role-pill {
+            background: #f7f0f3;
+            color: #4a3943;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 48px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 780px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(147, 60, 93, 0.03);
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+        .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); }
+        .stat-open .stat-value { color: var(--rose-text); }
+        .stat-prog .stat-value { color: var(--amber-text); }
+        .stat-done .stat-value { color: var(--mint-text); }
+
+        .grid { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+        @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(147, 60, 93, 0.04);
+            margin-bottom: 20px;
+        }
+        h2 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+        h3 { margin: 18px 0 10px; font-size: 0.94rem; font-weight: 700; color: #4a3943; }
+
+        label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #5c4954; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 13px;
+            font-size: 0.9rem;
+            background: #fffcfd;
+            color: var(--text);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(147, 60, 93, 0.12);
+            background: #fff;
+        }
+        textarea { resize: vertical; min-height: 90px; }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-soft { background: var(--primary-soft); color: var(--primary); }
+        .btn-soft:hover { background: #f3dce5; }
+        .btn-outline { background: #fff; color: #4a3943; border: 1px solid var(--border); }
+        .btn-outline:hover { background: #fcf8fa; border-color: #d8a3b7; color: var(--primary); }
+        .btn-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #f6dfa8; }
+        .btn-amber:hover { background: #fdecce; }
+        .btn-rose { background: var(--rose-bg); color: var(--rose-text); border: 1px solid #f7cad6; }
+        .btn-rose:hover { background: #fadce3; }
+        .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
+        .btn-full { width: 100%; justify-content: center; padding: 11px; }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1fr 170px 150px auto;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 720px) { .toolbar { grid-template-columns: 1fr; } }
+        .toolbar input, .toolbar select { margin-bottom: 0; }
+
+        .toast {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 0.89rem;
+            font-weight: 500;
+        }
+        .toast.info { display: block; background: var(--indigo-bg); color: var(--indigo-text); border: 1px solid #dfd1f2; }
+        .toast.success { display: block; background: var(--mint-bg); color: var(--mint-text); border: 1px solid #bae6d2; }
+        .toast.error { display: block; background: var(--rose-bg); color: var(--rose-text); border: 1px solid #f7cad6; }
+
+        .ticket {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ticket:hover { border-color: #dfc2ce; box-shadow: 0 6px 18px rgba(147, 60, 93, 0.06); }
+        .ticket-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+        .ticket-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 6px; color: var(--text); }
+        .ticket-desc { margin: 6px 0 10px; font-size: 0.9rem; color: #4a3943; line-height: 1.48; }
+        .meta { font-size: 0.81rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+        .meta b { color: #5c4954; font-weight: 600; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .b-acik { background: var(--rose-bg); color: var(--rose-text); }
+        .b-inceleniyor { background: var(--amber-bg); color: var(--amber-text); }
+        .b-cozuldu { background: var(--mint-bg); color: var(--mint-text); }
+        .b-link { background: var(--indigo-bg); color: var(--indigo-text); }
+
+        .ticket-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { background: #faf4f7; font-weight: 700; color: #5c4954; font-size: 0.8rem; }
+
+        .hidden { display: none !important; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 31, 38, 0.42);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+        .modal {
+            background: #fff;
+            width: 100%;
+            max-width: 760px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 60px rgba(42, 31, 38, 0.18);
+        }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+        .box-soft { background: #fcf8fa; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+        .inline-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+        .list-item {
+            border-left: 3px solid #d8a3b7;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: #fcf8fa;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span class="brand-dot">✦</span>
+        <span>Kampüs Talep ve Çözüm Portalı</span>
+    </div>
+    <div class="nav-right">
+        <span class="role-pill" id="userInfo">Yükleniyor...</span>
+        <a id="adminUiLink" href="/index.html" class="btn btn-outline btn-sm hidden">Birim & Kategori Yönetimi</a>
+        <button id="slaBtn" class="btn btn-amber btn-sm hidden" onclick="runSlaDevret()">Gecikenleri Üst Birime Aktar</button>
+        <button class="btn btn-rose btn-sm" onclick="logout()">Çıkış Yap</button>
+    </div>
+</header>
+
+<div class="container">
+    <div id="toast" class="toast"></div>
+
+    <!-- OZET ISTATISTIKLER -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Toplam Talep</div>
+            <div class="stat-value" id="stTotal">0</div>
+        </div>
+        <div class="stat-card stat-open">
+            <div class="stat-label">Açık</div>
+            <div class="stat-value" id="stOpen">0</div>
+        </div>
+        <div class="stat-card stat-prog">
+            <div class="stat-label">İnceleniyor</div>
+            <div class="stat-value" id="stProg">0</div>
+        </div>
+        <div class="stat-card stat-done">
+            <div class="stat-label">Çözüldü</div>
+            <div class="stat-value" id="stDone">0</div>
+        </div>
+    </div>
+
+    <div id="mainGrid" class="grid">
+        <!-- SOL KOLON: YENI TALEP FORMU (SADECE BILDIREN) -->
+        <div id="createCard" class="card">
+            <h2>Yeni Talep Oluştur</h2>
+            <form id="createForm">
+                <label for="fKategori">Konu / Kategori</label>
+                <select id="fKategori" required></select>
+
+                <label for="fBaslik">Başlık</label>
+                <input id="fBaslik" type="text" maxlength="150" placeholder="Örn: Kütüphane 2. kat aydınlatma arızası" required>
+
+                <label for="fKonum">Konum</label>
+                <input id="fKonum" type="text" maxlength="150" placeholder="Örn: Merkez Kütüphane" required>
+
+                <label for="fMetin">Açıklama</label>
+                <textarea id="fMetin" placeholder="Yaşadığınız sorunu kısaca açıklayın..." required></textarea>
+
+                <button class="btn btn-primary btn-full" type="submit">Talebi Gönder</button>
+            </form>
+        </div>
+
+        <!-- SAG KOLON: TALEP LISTESI VE RAPORLAR -->
+        <div>
+            <div class="card">
+                <h2 id="listHeading">Talepler</h2>
+                <div class="toolbar">
+                    <input id="filterQ" type="text" placeholder="Başlık, açıklama veya konum ara...">
+                    <!-- Bildiren icin kapsam filtresi -->
+                    <select id="filterKapsam">
+                        <option value="">Tüm Kampüs Talepleri</option>
+                        <option value="benim">Benim Taleplerim</option>
+                    </select>
+                    <!-- Gorevli ve Yonetici icin birim filtresi -->
+                    <select id="filterBirim" class="hidden"></select>
+
+                    <select id="filterDurum">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="acik">Açık</option>
+                        <option value="inceleniyor">İnceleniyor</option>
+                        <option value="cozuldu">Çözüldü</option>
+                    </select>
+                    <button class="btn btn-primary" type="button" onclick="loadSikayetler()">Filtrele</button>
+                </div>
+                <div id="sikayetList" class="empty-state">Yükleniyor...</div>
+            </div>
+
+            <!-- YONETICI RAPORLARI -->
+            <div id="raporSection" class="card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h2 style="margin:0;">Yönetici Raporları</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadRaporlar()">Yenile</button>
+                </div>
+
+                <h3>Birim Performans Özeti</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Birim</th><th>Toplam</th><th>Açık</th><th>İncelenen</th><th>Çözülen</th><th>Geciken</th>
+                        </tr>
+                        </thead>
+                        <tbody id="birimRaporBody"></tbody>
+                    </table>
+                </div>
+
+                <h3>Konum ve Kategori Yoğunluğu</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Konum</th><th>Kategori</th><th>Ana Talep</th><th>Toplam Destek</th><th>En Yüksek Öncelik</th>
+                        </tr>
+                        </thead>
+                        <tbody id="yogunlukRaporBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DETAY MODALI -->
+<div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeModal()">
+    <div class="modal">
+        <div class="modal-head">
+            <h2 id="mTitle" style="margin:0;">Talep Detayı</h2>
+            <button class="btn btn-outline btn-sm" onclick="closeModal()">Kapat</button>
+        </div>
+        <div id="mBody"></div>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let birimler = [];
+    let activeSikayetId = null;
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+    }
+
+    function fmtDate(iso) {
+        if (!iso) return "-";
+        return new Date(iso).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function formatDurum(durum) {
+        const map = { acik: "Açık", inceleniyor: "İnceleniyor", cozuldu: "Çözüldü" };
+        return map[durum] || durum;
+    }
+
+    function showToast(msg, type = "info") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = "toast " + type;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function extractError(res, fallback) {
+        try {
+            const data = await res.json();
+            return data.error || data.detail || data.message || fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+    });
+    document.getElementById("filterQ").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadSikayetler();
+    });
+
+    async function init() {
+        const meRes = await fetch("/api/auth/me");
+        if (!meRes.ok) {
+            window.location.href = "/login.html";
+            return;
+        }
+        currentUser = await meRes.json();
+
+        const rolLabels = {
+            yonetici: "Yönetici",
+            gorevli: "Çözüm Masası",
+            bildiren: "Bildiren"
+        };
+        document.getElementById("userInfo").textContent =
+            `${currentUser.ad} • ${rolLabels[currentUser.rol] || currentUser.rol}`;
+
+        if (currentUser.rol !== "bildiren") {
+            document.getElementById("createCard").classList.add("hidden");
+            document.getElementById("mainGrid").style.gridTemplateColumns = "1fr";
+            document.getElementById("filterKapsam").classList.add("hidden");
+            document.getElementById("filterBirim").classList.remove("hidden");
+            document.getElementById("listHeading").textContent = "Gelen Talepler";
+        }
+
+        if (currentUser.rol === "yonetici") {
+            document.getElementById("adminUiLink").classList.remove("hidden");
+            document.getElementById("slaBtn").classList.remove("hidden");
+            document.getElementById("raporSection").classList.remove("hidden");
+        }
+
+        await Promise.all([loadKategoriler(), loadBirimler()]);
+        await loadSikayetler();
+        if (currentUser.rol === "yonetici") {
+            await loadRaporlar();
+        }
+    }
+
+    async function loadKategoriler() {
+        const res = await fetch("/api/kategoriler");
+        if (!res.ok) return;
+        const list = await res.json();
+        const select = document.getElementById("fKategori");
+        select.innerHTML = list.map(k =>
+            `<option value="${k.id}">${escapeHtml(k.ad)}</option>`
+        ).join("");
+    }
+
+    async function loadBirimler() {
+        const res = await fetch("/api/birimler");
+        if (!res.ok) return;
+        birimler = await res.json();
+        const filterBirim = document.getElementById("filterBirim");
+        filterBirim.innerHTML = `<option value="">Tüm Birimler</option>` +
+            birimler.map(b => `<option value="${b.id}">${escapeHtml(b.ad)}</option>`).join("");
+    }
+
+    function updateStats(list) {
+        document.getElementById("stTotal").textContent = list.length;
+        document.getElementById("stOpen").textContent = list.filter(s => s.durum === "acik").length;
+        document.getElementById("stProg").textContent = list.filter(s => s.durum === "inceleniyor").length;
+        document.getElementById("stDone").textContent = list.filter(s => s.durum === "cozuldu").length;
+    }
+
+    async function loadSikayetler() {
+        const params = new URLSearchParams();
+        const q = document.getElementById("filterQ").value.trim();
+        const durum = document.getElementById("filterDurum").value;
+        if (q) params.set("q", q);
+        if (durum) params.set("durum", durum);
+
+        if (currentUser.rol === "bildiren") {
+            const kapsam = document.getElementById("filterKapsam").value;
+            if (kapsam) params.set("kapsam", kapsam);
+        } else {
+            const birimId = document.getElementById("filterBirim").value;
+            if (birimId) params.set("birimId", birimId);
+        }
+
+        const res = await fetch("/api/sikayetler?" + params.toString());
+        const container = document.getElementById("sikayetList");
+        if (!res.ok) {
+            container.innerHTML = `<div class="empty-state" style="color:var(--rose-text)">Talepler yüklenemedi.</div>`;
+            return;
+        }
+        const list = await res.json();
+        updateStats(list);
+
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state">Seçilen filtrelere uygun talep bulunamadı.</div>`;
+            return;
+        }
+
+        container.innerHTML = list.map(s => `
+            <div class="ticket">
+                <div class="ticket-head">
+                    <div>
+                        <div class="ticket-title">#${s.id} — ${escapeHtml(s.baslik)}</div>
+                        <div class="meta">
+                            <span><b>Birim:</b> ${escapeHtml(s.birimAdi)}</span>
+                            <span><b>Kategori:</b> ${escapeHtml(s.kategoriAdi)}</span>
+                            <span><b>Konum:</b> ${escapeHtml(s.konum)}</span>
+                            <span><b>Bildiren:</b> ${escapeHtml(s.bildirenAdi)}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; white-space:nowrap;">
+                        ${s.anaSikayetId ? `<span class="badge b-link">Bağlı: #${s.anaSikayetId}</span>` : ""}
+                        <span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(formatDurum(s.durum))}</span>
+                    </div>
+                </div>
+                <p class="ticket-desc">${escapeHtml(s.metin)}</p>
+                <div class="meta">
+                    <span><b>Öncelik:</b> ${s.oncelik}/5</span>
+                    <span><b>Destek:</b> ${s.destekSayisi}</span>
+                    <span><b>Tarih:</b> ${fmtDate(s.olusturma)}</span>
+                    <span><b>Hedef Çözüm:</b> ${fmtDate(s.sonTarih)}</span>
+                </div>
+                <div class="ticket-actions">
+                    <button class="btn btn-soft btn-sm" onclick="openDetail(${s.id})">Detay ve İşlemler</button>
+                    ${currentUser.rol === "bildiren"
+                        ? `<button class="btn btn-outline btn-sm" onclick="destekle(${s.id})">👍 Ben de Yaşıyorum (${s.destekSayisi})</button>`
+                        : ""}
+                </div>
+            </div>
+        `).join("");
+    }
+
+    document.getElementById("createForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await fetch("/api/sikayetler", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                kategoriId: Number(document.getElementById("fKategori").value),
+                baslik: document.getElementById("fBaslik").value.trim(),
+                konum: document.getElementById("fKonum").value.trim(),
+                metin: document.getElementById("fMetin").value.trim()
+            })
+        });
+        if (res.ok) {
+            const created = await res.json();
+            document.getElementById("createForm").reset();
+            if (created.anaSikayetId) {
+                showToast(
+                    `Talebiniz (#${created.id}) kaydedildi ve benzer olduğu için #${created.anaSikayetId} numaralı ana taleple birleştirildi.`,
+                    "info"
+                );
+            } else {
+                showToast(
+                    `Talebiniz (#${created.id}) ${created.birimAdi} birimine iletildi. Hedef çözüm tarihi: ${fmtDate(created.sonTarih)}`,
+                    "success"
+                );
+            }
+            await loadSikayetler();
+        } else {
+            showToast(await extractError(res, "Talep oluşturulamadı."), "error");
+        }
+    });
+
+    async function destekle(id) {
+        const res = await fetch(`/api/sikayetler/${id}/destek`, { method: "POST" });
+        if (res.ok) {
+            const updated = await res.json();
+            showToast(`Desteğiniz kaydedildi. Talep #${updated.id} toplam destek: ${updated.destekSayisi}`, "success");
+            await loadSikayetler();
+        } else {
+            showToast(await extractError(res, "Bu talebe zaten destek verdiniz."), "error");
+        }
+    }
+
+    async function openDetail(id) {
+        activeSikayetId = id;
+        const res = await fetch(`/api/sikayetler/${id}`);
+        if (!res.ok) {
+            showToast("Talep detayı yüklenemedi.", "error");
+            return;
+        }
+        const d = await res.json();
+        const s = d.sikayet;
+        document.getElementById("mTitle").textContent = `Talep #${s.id} — ${s.baslik}`;
+
+        const canManage = currentUser.rol === "yonetici" || currentUser.rol === "gorevli";
+
+        const manageHtml = canManage ? `
+            <div class="box-soft">
+                <h3 style="margin-top:0;">Çözüm İşlemleri</h3>
+                <div class="inline-row">
+                    <select id="mDurum" style="margin-bottom:8px;">
+                        <option value="acik" ${s.durum === "acik" ? "selected" : ""}>Açık</option>
+                        <option value="inceleniyor" ${s.durum === "inceleniyor" ? "selected" : ""}>İnceleniyor</option>
+                        <option value="cozuldu" ${s.durum === "cozuldu" ? "selected" : ""}>Çözüldü</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="updateDurum()">Durumu Kaydet</button>
+                </div>
+                <div class="inline-row">
+                    <select id="mBirim" style="margin-bottom:8px;">
+                        ${birimler.map(b => `<option value="${b.id}" ${b.id === s.birimId ? "selected" : ""}>${escapeHtml(b.ad)}</option>`).join("")}
+                    </select>
+                    <button class="btn btn-outline btn-sm" onclick="updateBirim()">Birim Aktar</button>
+                </div>
+                <label for="mYanit">Yanıt Ekle</label>
+                <textarea id="mYanit" placeholder="İnceleme veya çözüm bilgisini yazın..." style="min-height:68px;"></textarea>
+                <button class="btn btn-primary btn-sm" onclick="addYanit()">Yanıtı Gönder</button>
+            </div>
+        ` : "";
+
+        const yanitlarHtml = d.yanitlar.length
+            ? d.yanitlar.map(y => `
+                <div class="list-item">
+                    <b>${escapeHtml(y.gorevliAdi)}</b> <span style="color:var(--muted)">(${fmtDate(y.zaman)})</span><br>
+                    ${escapeHtml(y.metin)}
+                </div>`).join("")
+            : `<p style="color:var(--muted); font-size:0.86rem;">Henüz yanıt eklenmedi.</p>`;
+
+        const gecmisHtml = d.gecmis.length
+            ? d.gecmis.map(g => {
+                if (!g.eskiDurum && !g.eskiBirimAdi) {
+                    return `
+                        <div class="list-item">
+                            <b>${fmtDate(g.zaman)}</b> —
+                            <b>Talep oluşturuldu</b> ·
+                            Durum: <b>${escapeHtml(formatDurum(g.yeniDurum))}</b> ·
+                            Atanan Birim: <b>${escapeHtml(g.yeniBirimAdi || "-")}</b>
+                        </div>`;
+                }
+                const parcalar = [];
+                if (g.eskiDurum !== g.yeniDurum) {
+                    parcalar.push(`Durum: <b>${escapeHtml(formatDurum(g.eskiDurum))} → ${escapeHtml(formatDurum(g.yeniDurum))}</b>`);
+                }
+                if (g.eskiBirimAdi !== g.yeniBirimAdi) {
+                    parcalar.push(`Birim: <b>${escapeHtml(g.eskiBirimAdi || "-")} → ${escapeHtml(g.yeniBirimAdi || "-")}</b>`);
+                }
+                return `<div class="list-item"><b>${fmtDate(g.zaman)}</b> — ${parcalar.join(" · ")}</div>`;
+            }).join("")
+            : `<p style="color:var(--muted); font-size:0.86rem;">İşlem geçmişi bulunmuyor.</p>`;
+
+        const anlamliBenzerler = d.benzerler.filter(b => b.benzerlikSkoru >= 0.20);
+        const benzerHtml = anlamliBenzerler.length
+            ? anlamliBenzerler.map(b => `
+                <div class="list-item">
+                    <b>#${b.id} ${escapeHtml(b.baslik)}</b> (${escapeHtml(b.konum)}) ·
+                    Benzerlik: <b>%${(b.benzerlikSkoru * 100).toFixed(0)}</b> ·
+                    Durum: ${escapeHtml(formatDurum(b.durum))} · Destek: ${b.destekSayisi}
+                </div>`).join("")
+            : `<p style="color:var(--muted); font-size:0.86rem;">Benzer başka talep bulunamadı.</p>`;
+
+        document.getElementById("mBody").innerHTML = `
+            <div class="box-soft">
+                <div class="meta" style="margin-bottom:8px;">
+                    <span><span class="badge b-${escapeHtml(s.durum)}">${escapeHtml(formatDurum(s.durum))}</span></span>
+                    <span><b>Birim:</b> ${escapeHtml(s.birimAdi)}</span>
+                    <span><b>Kategori:</b> ${escapeHtml(s.kategoriAdi)}</span>
+                    <span><b>Konum:</b> ${escapeHtml(s.konum)}</span>
+                    <span><b>Öncelik:</b> ${s.oncelik}/5</span>
+                    <span><b>Hedef Çözüm:</b> ${fmtDate(s.sonTarih)}</span>
+                </div>
+                <p style="margin:6px 0 0; line-height:1.5;">${escapeHtml(s.metin)}</p>
+            </div>
+            ${manageHtml}
+            <h3>Yanıtlar (${d.yanitlar.length})</h3>
+            ${yanitlarHtml}
+            <h3>İşlem Geçmişi (${d.gecmis.length})</h3>
+            ${gecmisHtml}
+            <h3>Benzer Talepler (${anlamliBenzerler.length})</h3>
+            ${benzerHtml}
+        `;
+
+        document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+        document.getElementById("detailModal").classList.add("hidden");
+    }
+
+    async function updateDurum() {
+        const durum = document.getElementById("mDurum").value;
+        const res = await fetch(`/api/sikayetler/${activeSikayetId}/durum`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ durum })
+        });
+        if (res.ok) {
+            showToast("Talep durumu güncellendi.", "success");
+            await openDetail(activeSikayetId);
+            await loadSikayetler();
+            if (currentUser.rol === "yonetici") await loadRaporlar();
+        } else {
+            showToast(await extractError(res, "Durum güncellenemedi."), "error");
+        }
+    }
+
+    async function updateBirim() {
+        const birimId = Number(document.getElementById("mBirim").value);
+        const res = await fetch(`/api/sikayetler/${activeSikayetId}/birim`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ birimId })
+        });
+        if (res.ok) {
+            showToast("Talep seçilen birime aktarıldı.", "success");
+            await openDetail(activeSikayetId);
+            await loadSikayetler();
+            if (currentUser.rol === "yonetici") await loadRaporlar();
+        } else {
+            showToast(await extractError(res, "Birim aktarılamadı."), "error");
+        }
+    }
+
+    async function addYanit() {
+        const metin = document.getElementById("mYanit").value.trim();
+        if (!metin) return;
+        const res = await fetch(`/api/sikayetler/${activeSikayetId}/yanitlar`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ metin })
+        });
+        if (res.ok) {
+            showToast("Yanıtınız kaydedildi.", "success");
+            await openDetail(activeSikayetId);
+            await loadSikayetler();
+        } else {
+            showToast(await extractError(res, "Yanıt eklenemedi."), "error");
+        }
+    }
+
+    async function runSlaDevret() {
+        const res = await fetch("/api/sikayetler/sla-devret", { method: "POST" });
+        if (res.ok) {
+            showToast("Süresi dolan talepler üst birime aktarıldı.", "success");
+            await loadSikayetler();
+            await loadRaporlar();
+        } else {
+            showToast(await extractError(res, "Aktarım işlemi başarısız."), "error");
+        }
+    }
+
+    async function loadRaporlar() {
+        const [birimRes, yogRes] = await Promise.all([
+            fetch("/api/raporlar/birim"),
+            fetch("/api/raporlar/yogunluk")
+        ]);
+        if (birimRes.ok) {
+            const rows = await birimRes.json();
+            document.getElementById("birimRaporBody").innerHTML = rows.map(r => `
+                <tr>
+                    <td><b>${escapeHtml(r.birimAdi)}</b></td>
+                    <td>${r.toplamTalep}</td>
+                    <td>${r.acikTalep}</td>
+                    <td>${r.incelenenTalep}</td>
+                    <td>${r.cozulenTalep}</td>
+                    <td style="color:${r.slaAsanTalep > 0 ? 'var(--rose-text)' : 'inherit'}; font-weight:700;">${r.slaAsanTalep}</td>
+                </tr>
+            `).join("");
+        }
+        if (yogRes.ok) {
+            const rows = await yogRes.json();
+            document.getElementById("yogunlukRaporBody").innerHTML = rows.map(r => `
+                <tr>
+                    <td>${escapeHtml(r.konum)}</td>
+                    <td>${escapeHtml(r.kategoriAdi)}</td>
+                    <td>${r.talepSayisi}</td>
+                    <td>${r.toplamDestek}</td>
+                    <td>${r.maxOncelik}/5</td>
+                </tr>
+            `).join("");
+        }
+    }
+
+    async function logout() {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.href = "/login.html";
+    }
+
+    init();
+</script>
+</body>
+</html>

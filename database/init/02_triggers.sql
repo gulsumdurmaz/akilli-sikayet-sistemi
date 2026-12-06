@@ -139,6 +139,30 @@ BEGIN
 END;
 $$;
 
+--ana şikauet çözülünce bağlı şikayetleri de çözen trigger fonksiyon
+CREATE OR REPLACE FUNCTION fn_ana_cozulunce_baglilari_coz()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.durum IS DISTINCT FROM 'cozuldu' AND NEW.durum = 'cozuldu' THEN
+        UPDATE sikayet
+        SET durum = 'cozuldu'
+        WHERE ana_sikayet_id = NEW.id
+          AND durum <> 'cozuldu';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS trg_ana_cozulunce_baglilari_coz ON sikayet;
+
+CREATE TRIGGER trg_ana_cozulunce_baglilari_coz
+AFTER UPDATE OF durum ON sikayet
+FOR EACH ROW
+EXECUTE FUNCTION fn_ana_cozulunce_baglilari_coz();
+
+
 CREATE TRIGGER trg_sikayet_yonlendir
 BEFORE INSERT ON sikayet
 FOR EACH ROW
