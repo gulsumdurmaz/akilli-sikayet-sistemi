@@ -1,0 +1,24 @@
+# Maven hedef klasoru ve derleme ciktilari
+target/
+build/
+out/
+
+# IDE dosyalari
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Isletim sistemi
+Thumbs.db
+.DS_Store
+
+# Ortam / gizli bilgiler
+.env
+.env.local
+application-local.properties
+
+# Loglar
+*.log
