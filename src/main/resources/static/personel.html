@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gazi Üniversitesi | Personel ve Yönetim Girişi</title>
+    <style>
+        :root {
+            --navy: #003B73;
+            --navy-hover: #002b54;
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #10243a;
+            --muted: #60758c;
+            --border: #dce5f0;
+            --danger-bg: #fef2f2;
+            --danger-text: #b91c1c;
+        }
+        * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #eaf1fa 0%, var(--bg) 55%, #e3edf8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--text);
+        }
+        .card {
+            background: var(--card);
+            width: 100%;
+            max-width: 410px;
+            border-radius: 18px;
+            padding: 36px 32px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 45px rgba(0, 59, 115, 0.1);
+        }
+        .emblem {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin: 0 auto 14px;
+            box-shadow: 0 6px 16px rgba(0, 59, 115, 0.22);
+        }
+        h1 { margin: 0 0 4px; font-size: 1.32rem; text-align: center; color: var(--navy); font-weight: 800; }
+        .subtitle { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+        label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 6px; color: #2b415a; }
+        input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.93rem;
+            background: #fbfdff;
+            color: var(--text);
+        }
+        input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0, 59, 115, 0.12); background: #fff; }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn:hover { background: var(--navy-hover); }
+        .hint {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+        .alert {
+            display: none;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid #fecaca;
+        }
+        .alert.show { display: block; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="emblem">GÜ</div>
+    <h1>Gazi Üniversitesi</h1>
+    <p class="subtitle">Personel ve Yönetim Girişi</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="staffLoginForm">
+        <label for="email">Kurumsal E-posta</label>
+        <input id="email" type="email" placeholder="birim@gazi.edu.tr" required>
+        <label for="password">Şifre</label>
+        <input id="password" type="password" placeholder="••••••" required>
+        <button class="btn" type="submit">Giriş Yap</button>
+    </form>
+
+    <div class="hint">
+        Yetkili birim görevlileri ve yöneticiler içindir.<br>
+        Giriş yaptığınızda ilgili birim veya yönetim paneline yönlendirilirsiniz.
+    </div>
+</div>
+
+<script>
+    const alertBox = document.getElementById("alertBox");
+
+    function showError(msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.add("show");
+    }
+
+    fetch("/api/auth/me").then(async res => {
+        if (res.ok) {
+            const me = await res.json();
+            if (me.rol === "gorevli" || me.rol === "yonetici") {
+                window.location.href = "/sikayetler.html";
+            }
+        }
+    });
+
+    document.getElementById("staffLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.classList.remove("show");
+        const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim().toLowerCase(),
+                sifre: document.getElementById("password").value
+            })
+        });
+        if (!res.ok) {
+            showError("Kurumsal e-posta veya şifre hatalı.");
+            return;
+        }
+        const meRes = await fetch("/api/auth/me");
+        const me = await meRes.json();
+        if (me.rol === "bildiren") {
+            await fetch("/api/auth/logout", { method: "POST" });
+            showError("Bu giriş ekranı yalnızca yetkili birim görevlileri ve yöneticiler içindir.");
+            return;
+        }
+        window.location.href = "/sikayetler.html";
+    });
+</script>
+</body>
+</html>

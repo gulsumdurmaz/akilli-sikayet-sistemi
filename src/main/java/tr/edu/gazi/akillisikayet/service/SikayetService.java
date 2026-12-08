@@ -54,13 +54,22 @@ public class SikayetService {
         Long filtreBirimId = birimId;
         Boolean filtreSadeceAna = sadeceAna;
 
-        if ("benim".equalsIgnoreCase(kapsam)) {
-            filtreBildirenId = kullanici.id();
-        } else if ("bildiren".equals(kullanici.rolAdi()) && !"tumu".equalsIgnoreCase(kapsam)) {
-            filtreSadeceAna = true;
+        if ("gorevli".equals(kullanici.rolAdi())) {
+            filtreBirimId = kullanici.birimId();
+        } else if ("bildiren".equals(kullanici.rolAdi())) {
+            if ("benim".equalsIgnoreCase(kapsam)) {
+                filtreBildirenId = kullanici.id();
+            } else {
+                filtreSadeceAna = true;
+            }
         }
 
-        return repository.findAll(filtreBildirenId, filtreBirimId, kategoriId, durum, filtreSadeceAna, q);
+        List<Sikayet> sonuclar = repository.findAll(filtreBildirenId, filtreBirimId, kategoriId, durum, filtreSadeceAna, q);
+
+        if ("bildiren".equals(kullanici.rolAdi())) {
+            return sonuclar.stream().map(this::maskReporter).toList();
+        }
+        return sonuclar;
     }
 
     public SikayetDetay getDetay(long id) {
@@ -75,6 +84,12 @@ public class SikayetService {
 
     public Sikayet destekle(long id, Kullanici kullanici) {
         Sikayet hedef = getOrThrow(id);
+        if (Objects.equals(hedef.bildirenId(), kullanici.id())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Kendi oluşturduğunuz talebe destek veremezsiniz."
+            );
+        }
         repository.addDestek(kullanici.id(), id);
         Long asilId = hedef.anaSikayetId() != null ? hedef.anaSikayetId() : hedef.id();
         return getOrThrow(asilId);
@@ -118,12 +133,40 @@ public class SikayetService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sikayet bulunamadi: " + id));
     }
 
+    private Sikayet maskReporter(Sikayet s) {
+        return new Sikayet(
+                s.id(),
+                s.bildirenId(),
+                null,
+                null,
+                s.kategoriId(),
+                s.kategoriAdi(),
+                s.birimId(),
+                s.birimAdi(),
+                s.baslik(),
+                s.metin(),
+                s.konum(),
+                s.durum(),
+                s.oncelik(),
+                s.anaSikayetId(),
+                s.destekSayisi(),
+                s.olusturma(),
+                s.sonTarih()
+        );
+    }
+
     private void checkBirimYetkisi(Kullanici kullanici, Sikayet sikayet) {
-        if ("bildiren".equals(kullanici.rolAdi())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Bu islem yalnizca cozum masasi gorevlisi veya yonetici tarafindan yapilabilir."
-            );
+        if ("yonetici".equals(kullanici.rolAdi())) {
+            return;
         }
+        if ("gorevli".equals(kullanici.rolAdi())
+                && kullanici.birimId() != null
+                && Objects.equals(kullanici.birimId(), sikayet.birimId())) {
+            return;
+        }
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Yalnızca kendi biriminize ait taleplerde işlem yapabilirsiniz."
+        );
     }
 }

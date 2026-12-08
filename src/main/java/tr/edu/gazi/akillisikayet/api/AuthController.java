@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import tr.edu.gazi.akillisikayet.domain.Kullanici;
 import tr.edu.gazi.akillisikayet.domain.KullaniciProfil;
@@ -74,10 +75,18 @@ public class AuthController {
         }
     }
 
+    
     @PostMapping("/register")
     public ResponseEntity<KullaniciProfil> register(@Valid @RequestBody RegisterRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
+        if (!normalizedEmail.matches("^[0-9]+@gazi\\.edu\\.tr$")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Kayıt için yalnızca öğrenci numaralı @gazi.edu.tr e-postası kabul edilir (Örn: 23161718987@gazi.edu.tr)."
+            );
+        }
         String hash = passwordEncoder.encode(request.sifre());
-        Kullanici created = kullaniciRepository.createBildiren(request.ad(), request.email(), hash);
+        Kullanici created = kullaniciRepository.createBildiren(request.ad(), normalizedEmail, hash);
         return ResponseEntity.status(HttpStatus.CREATED).body(KullaniciProfil.from(created));
     }
 

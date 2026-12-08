@@ -31,18 +31,25 @@ ON CONFLICT (ad) DO NOTHING;
 
 INSERT INTO kullanici (ad, email, sifre_hash, rol_id, birim_id)
 SELECT 'Sistem Yöneticisi', 'admin@gazi.edu.tr', 'gecici_hash', r.id, b.id
-FROM rol r, birim b
-WHERE r.ad = 'yonetici' AND b.ad = 'Rektörlük'
-ON CONFLICT (email) DO NOTHING;
+FROM rol r, birim b WHERE r.ad = 'yonetici' AND b.ad = 'Rektörlük'
+ON CONFLICT (email) DO UPDATE SET ad = 'Sistem Yöneticisi', birim_id = EXCLUDED.birim_id;
 
 INSERT INTO kullanici (ad, email, sifre_hash, rol_id, birim_id)
-SELECT 'Ahmet Kaya', 'destek@gazi.edu.tr', 'gecici_hash', r.id, NULL
-FROM rol r
-WHERE r.ad = 'gorevli'
-ON CONFLICT (email) DO NOTHING;
+SELECT 'Ahmet Kaya', 'yapi@gazi.edu.tr', 'gecici_hash', r.id, b.id
+FROM rol r, birim b WHERE r.ad = 'gorevli' AND b.ad = 'Yapı İşleri'
+ON CONFLICT (email) DO UPDATE SET ad = 'Ahmet Kaya', birim_id = EXCLUDED.birim_id;
 
 INSERT INTO kullanici (ad, email, sifre_hash, rol_id, birim_id)
-SELECT 'Zeynep Bildiren', 'ogrenci@gazi.edu.tr', 'gecici_hash', r.id, NULL
-FROM rol r
-WHERE r.ad = 'bildiren'
+SELECT 'Mehmet Demir', 'bilgi@gazi.edu.tr', 'gecici_hash', r.id, b.id
+FROM rol r, birim b WHERE r.ad = 'gorevli' AND b.ad = 'Bilgi İşlem'
+ON CONFLICT (email) DO UPDATE SET ad = 'Mehmet Demir', birim_id = EXCLUDED.birim_id;
+
+INSERT INTO kullanici (ad, email, sifre_hash, rol_id, birim_id)
+SELECT 'Ayşe Yılmaz', 'ogrenciisleri@gazi.edu.tr', 'gecici_hash', r.id, b.id
+FROM rol r, birim b WHERE r.ad = 'gorevli' AND b.ad = 'Öğrenci İşleri'
+ON CONFLICT (email) DO UPDATE SET ad = 'Ayşe Yılmaz', birim_id = EXCLUDED.birim_id;
+
+INSERT INTO kullanici (ad, email, sifre_hash, rol_id, birim_id)
+SELECT 'Zeynep Yılmaz', '23161718987@gazi.edu.tr', 'gecici_hash', r.id, NULL
+FROM rol r WHERE r.ad = 'bildiren'
 ON CONFLICT (email) DO NOTHING;

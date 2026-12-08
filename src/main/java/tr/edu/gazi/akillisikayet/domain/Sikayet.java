@@ -6,6 +6,7 @@ public record Sikayet(
         Long id,
         Long bildirenId,
         String bildirenAdi,
+        String bildirenEmail,
         Long kategoriId,
         String kategoriAdi,
         Long birimId,
