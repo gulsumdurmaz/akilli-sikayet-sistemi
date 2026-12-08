@@ -11,38 +11,78 @@ public class EmbeddingService {
 
     private static final int DIMENSIONS = 768;
     private static final int CONCEPT_OFFSET = 20;
+    private static final double PROBLEM_WEIGHT = 3.0;
+    private static final double LOCATION_WEIGHT = 1.2;
 
-    // Kampus sikayetlerinde es anlamli ifadelerin ayni eksende toplanmasi icin kavram gruplari
-    private static final List<Set<String>> CONCEPT_GROUPS = List.of(
+    private static final Set<String> STOP_WORDS = Set.of(
+            "ve", "veya", "ile", "icin", "için", "gibi", "ama", "fakat", "ancak",
+            "bu", "su", "şu", "bir", "biri", "birisi", "cok", "çok", "daha", "en",
+            "var", "yok", "olan", "oldu", "oluyor", "degil", "değil", "kadar",
+            "kat", "blok", "bina", "binalari", "binaları", "sorun", "sorunu",
+            "sikayet", "şikayet", "talep", "lütfen", "lutfen", "surekli", "sürekli"
+    );
+
+    // Ana sorun eksenleri (yuksek agirlik)
+    private static final List<Set<String>> PROBLEM_CONCEPTS = List.of(
             Set.of("isik", "lamba", "ampul", "aydinlatma", "karanlik", "elektrik", "priz", "sigorta", "yanmiyor", "sondu"),
             Set.of("su", "musluk", "lavabo", "tesisat", "boru", "tuvalet", "wc", "akiyor", "damlat", "tikan", "sizinti"),
             Set.of("wifi", "internet", "eduroam", "ag", "baglanti", "kopuyor", "yavas", "modem", "erisim", "sistem"),
             Set.of("kalorifer", "petek", "isitma", "soguk", "sicak", "klima", "havalandirma", "usuyor"),
             Set.of("masa", "sandalye", "sira", "kapi", "pencere", "cam", "tahta", "kirik", "mobilya", "asansor"),
             Set.of("transkript", "belge", "kayit", "obs", "ders", "sinav", "not", "harc", "staj", "ogrenci"),
+            Set.of("temizlik", "cop", "kirli", "koku", "bahce", "cevre"),
+            Set.of("guvenlik", "kamera", "turnike", "kart", "hirsiz", "kayip", "taciz", "kavga", "kopek")
+    );
+
+    // Mekan eksenleri (dusuk agirlik - tek basina alakasiz talepleri birlestirmez)
+    private static final List<Set<String>> LOCATION_CONCEPTS = List.of(
             Set.of("kutuphane", "okuma", "salonu"),
             Set.of("yemekhane", "kantin", "kafe"),
-            Set.of("amfi", "derslik", "sinif", "lab", "laboratuvar", "fakulte", "kat"),
-            Set.of("temizlik", "cop", "kirli", "koku", "bahce", "cevre")
+            Set.of("amfi", "derslik", "sinif", "laboratuvar")
     );
 
     public String toPgVector(String text) {
         double[] vector = new double[DIMENSIONS];
-        String normalized = normalizeTurkish(text);
-        String[] tokens = normalized.split("[^a-z0-9]+");
+        if (text == null || text.isBlank()) {
+            vector[0] = 1.0;
+            return formatVector(vector, 1.0);
+        }
 
-        boolean[] matchedConcepts = new boolean[CONCEPT_GROUPS.size()];
+        String lowerTr = text.toLowerCase(Locale.forLanguageTag("tr"));
+        String[] rawTokens = lowerTr.split("[^a-zçğıöşü0-9]+");
 
-        for (String token : tokens) {
-            if (token.length() < 2) {
+        boolean[] matchedProblems = new boolean[PROBLEM_CONCEPTS.size()];
+        boolean[] matchedLocations = new boolean[LOCATION_CONCEPTS.size()];
+
+        for (String rawToken : rawTokens) {
+            if (rawToken.length() < 2 || STOP_WORDS.contains(rawToken)) {
                 continue;
             }
-            for (int c = 0; c < CONCEPT_GROUPS.size(); c++) {
-                if (!matchedConcepts[c] && matchesGroup(token, CONCEPT_GROUPS.get(c))) {
-                    vector[c] = 4.0;
-                    matchedConcepts[c] = true;
+            // Saf sayilari (1, 2, 2026 vb.) atla
+            if (rawToken.chars().allMatch(Character::isDigit)) {
+                continue;
+            }
+
+            String token = toAscii(rawToken);
+            if (STOP_WORDS.contains(token)) {
+                continue;
+            }
+
+            for (int i = 0; i < PROBLEM_CONCEPTS.size(); i++) {
+                if (!matchedProblems[i] && matchesGroup(token, PROBLEM_CONCEPTS.get(i))) {
+                    vector[i] = PROBLEM_WEIGHT;
+                    matchedProblems[i] = true;
                 }
             }
+
+            int locBase = PROBLEM_CONCEPTS.size();
+            for (int i = 0; i < LOCATION_CONCEPTS.size(); i++) {
+                if (!matchedLocations[i] && matchesGroup(token, LOCATION_CONCEPTS.get(i))) {
+                    vector[locBase + i] = LOCATION_WEIGHT;
+                    matchedLocations[i] = true;
+                }
+            }
+
             String stem = token.length() > 5 ? token.substring(0, 5) : token;
             int bucket = CONCEPT_OFFSET + Math.floorMod(stem.hashCode(), DIMENSIONS - CONCEPT_OFFSET);
             vector[bucket] += 1.0;
@@ -59,6 +99,33 @@ public class EmbeddingService {
             norm = 1.0;
         }
 
+        return formatVector(vector, norm);
+    }
+
+    private boolean matchesGroup(String token, Set<String> keywords) {
+        for (String kw : keywords) {
+            if (kw.length() <= 3) {
+                if (token.equals(kw)) {
+                    return true;
+                }
+            } else if (token.startsWith(kw)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String toAscii(String input) {
+        return input
+                .replace('ç', 'c')
+                .replace('ğ', 'g')
+                .replace('ı', 'i')
+                .replace('ö', 'o')
+                .replace('ş', 's')
+                .replace('ü', 'u');
+    }
+
+    private String formatVector(double[] vector, double norm) {
         StringBuilder sb = new StringBuilder(DIMENSIONS * 8);
         sb.append('[');
         for (int i = 0; i < DIMENSIONS; i++) {
@@ -74,28 +141,5 @@ public class EmbeddingService {
         }
         sb.append(']');
         return sb.toString();
-    }
-
-    private boolean matchesGroup(String token, Set<String> keywords) {
-        for (String kw : keywords) {
-            if (token.startsWith(kw) || kw.startsWith(token)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private String normalizeTurkish(String input) {
-        if (input == null) {
-            return "";
-        }
-        return input.toLowerCase(Locale.forLanguageTag("tr"))
-                .replace('ç', 'c')
-                .replace('ğ', 'g')
-                .replace('ı', 'i')
-                .replace('İ', 'i')
-                .replace('ö', 'o')
-                .replace('ş', 's')
-                .replace('ü', 'u');
     }
 }

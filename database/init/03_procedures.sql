@@ -76,35 +76,44 @@ END;
 $$;
 
 -- 4. pgvector kosinus benzerligine gore en yakin K sikayeti getiren fonksiyon
-CREATE OR REPLACE FUNCTION fn_benzerleri_getir(
-    p_sikayet_id BIGINT,
-    p_limit INT DEFAULT 5
-)
+CREATE OR REPLACE FUNCTION fn_benzerleri_getir(p_sikayet_id BIGINT, p_limit INT DEFAULT 5)
 RETURNS TABLE (
     id BIGINT,
     baslik VARCHAR,
     konum VARCHAR,
     durum VARCHAR,
-    destek_sayisi INTEGER,
+    destek_sayisi INT,
     benzerlik_skoru DOUBLE PRECISION
 )
 LANGUAGE plpgsql
 AS $$
+DECLARE
+    v_embedding VECTOR;
+    v_kategori_id BIGINT;
 BEGIN
+    SELECT s.embedding, s.kategori_id
+    INTO v_embedding, v_kategori_id
+    FROM sikayet s
+    WHERE s.id = p_sikayet_id;
+
+    IF v_embedding IS NULL THEN
+        RETURN;
+    END IF;
+
     RETURN QUERY
-    SELECT s2.id,
-           s2.baslik,
-           s2.konum,
-           s2.durum,
-           s2.destek_sayisi,
-           ROUND((1 - (s1.embedding <=> s2.embedding))::NUMERIC, 4)::DOUBLE PRECISION AS benzerlik_skoru
-    FROM sikayet s1
-    JOIN sikayet s2 ON s1.id <> s2.id
-    WHERE s1.id = p_sikayet_id
-      AND s1.embedding IS NOT NULL
-      AND s2.embedding IS NOT NULL
-      AND (1 - (s1.embedding <=> s2.embedding)) >= 0.20
-    ORDER BY s1.embedding <=> s2.embedding
+    SELECT
+        s.id,
+        s.baslik,
+        s.konum,
+        s.durum,
+        s.destek_sayisi,
+        (1 - (s.embedding <=> v_embedding))::DOUBLE PRECISION AS benzerlik_skoru
+    FROM sikayet s
+    WHERE s.id <> p_sikayet_id
+      AND s.embedding IS NOT NULL
+      AND s.kategori_id = v_kategori_id
+      AND (1 - (s.embedding <=> v_embedding)) >= 0.55
+    ORDER BY s.embedding <=> v_embedding ASC
     LIMIT p_limit;
 END;
 $$;

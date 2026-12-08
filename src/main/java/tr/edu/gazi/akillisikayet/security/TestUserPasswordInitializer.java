@@ -22,9 +22,11 @@ public class TestUserPasswordInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
        List<String> testEmails = List.of(
-                "admin@gazi.edu.tr",
-                "destek@gazi.edu.tr",
-                "ogrenci@gazi.edu.tr"
+        "admin@gazi.edu.tr",
+        "yapi@gazi.edu.tr",
+        "bilgi@gazi.edu.tr",
+        "ogrenciisleri@gazi.edu.tr",
+        "23161718987@gazi.edu.tr"
         );
         for (String email : testEmails) {
             kullaniciRepository.findByEmail(email).ifPresent(k -> {

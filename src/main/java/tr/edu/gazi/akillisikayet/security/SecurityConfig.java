@@ -44,12 +44,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .securityContext(sc -> sc.securityContextRepository(securityContextRepository))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/login.html", "/sikayetler.html", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/login.html", "/personel.html", "/sikayetler.html", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout").permitAll()
                         // Birim ve kategori listesini giris yapan herkes gorebilir; degistirmeyi sadece yonetici yapar
                         .requestMatchers(HttpMethod.GET, "/api/birimler/**", "/api/kategoriler/**").authenticated()
                         .requestMatchers("/api/birimler/**", "/api/kategoriler/**").hasRole("YONETICI")
                         // SLA devretme ve raporlar sadece yoneticiye acik
+                        .requestMatchers("/api/raporlar/**", "/api/sikayetler/sla-devret").hasRole("YONETICI")
                         // Sikayet olusturma ve destek verme sadece bildiren rolune acik
                         .requestMatchers(HttpMethod.POST, "/api/sikayetler", "/api/sikayetler/*/destek").hasRole("BILDIREN")
                         // Durum guncelleme, birim aktarimi ve yanit yazma gorevli veya yoneticiye acik
@@ -57,7 +58,6 @@ public class SecurityConfig {
                                 .hasAnyRole("GOREVLI", "YONETICI")
                         .requestMatchers(HttpMethod.POST, "/api/sikayetler/*/yanitlar")
                                 .hasAnyRole("GOREVLI", "YONETICI")
-                        .requestMatchers(HttpMethod.POST, "/api/sikayetler", "/api/sikayetler/*/destek").hasRole("BILDIREN")
                         // Diger tum /api istekleri giris gerektirir
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()
