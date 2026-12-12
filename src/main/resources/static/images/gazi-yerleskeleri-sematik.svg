@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" fill="none" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Gazi Üniversitesi yerleşke ağı</title>
+  <desc id="map-desc">Ankara'daki Gazi Üniversitesi yerleşkelerinin konumlarını gösteren, ölçekli olmayan şematik harita.</desc>
+  <defs>
+    <pattern id="city-blocks" width="96" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <path d="M0 0H96M0 0V82M48 0V27M0 41H31M62 41H96M31 41V82M73 41V82" stroke="#C8D9E9" stroke-opacity=".105" stroke-width="1.5"/>
+      <rect x="8" y="9" width="29" height="22" rx="3" fill="#C8D9E9" fill-opacity=".035"/>
+      <rect x="55" y="50" width="13" height="24" rx="3" fill="#C8D9E9" fill-opacity=".04"/>
+    </pattern>
+    <pattern id="fine-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#DCE7F2" fill-opacity=".18"/>
+    </pattern>
+    <g id="map-pin">
+      <path d="M16 40C13.5 36.7 3 24.2 3 15.5a13 13 0 1 1 26 0C29 24.2 18.5 36.7 16 40Z" fill="#F4F8FC" stroke="#8EAAC4" stroke-width="2"/>
+      <circle cx="16" cy="15.5" r="5.2" fill="#31577A"/>
+    </g>
+    <g id="map-pin-main">
+      <path d="M16 40C13.5 36.7 3 24.2 3 15.5a13 13 0 1 1 26 0C29 24.2 18.5 36.7 16 40Z" fill="#E8C77B" stroke="#FFF1C7" stroke-width="2"/>
+      <circle cx="16" cy="15.5" r="5.2" fill="#6F5728"/>
+    </g>
+    <style>
+      .place-name { font: 650 22px "Segoe UI", Arial, sans-serif; fill: #FFFFFF; stroke: #15395E; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke fill; letter-spacing: .1px; }
+      .road { fill: none; stroke: #D9E5F0; stroke-opacity: .17; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+      .road-center { fill: none; stroke: #EFF5FA; stroke-opacity: .23; stroke-width: 1.4; stroke-dasharray: 8 12; stroke-linecap: round; }
+      .campus-route { fill: none; stroke: #A8C9E5; stroke-opacity: .47; stroke-width: 2.5; stroke-dasharray: 5 10; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <!-- Soft urban texture and a calm city boundary -->
+  <path d="M0 0H1400V1000H0Z" fill="url(#city-blocks)"/>
+  <path d="M0 0H1400V1000H0Z" fill="url(#fine-dots)"/>
+
+  <!-- Broad, quiet city roads -->
+  <g class="road">
+    <path d="M95 448C238 402 330 399 430 436S626 520 770 483s255-130 423-182"/>
+    <path d="M276 128c63 111 121 195 211 259 92 66 189 83 321 87s278 40 418 171"/>
+    <path d="M275 844c103-115 174-212 245-288 77-82 170-120 274-110 110 11 211 91 351 263"/>
+    <path d="M556 106c-28 138-27 253 5 343s94 173 183 250 176 141 294 200"/>
+    <path d="M967 173c-82 105-143 200-163 295-25 119 18 232 119 367"/>
+    <path d="M123 628c152-3 284 31 380 109 97 79 175 172 249 263"/>
+  </g>
+  <g class="road-center">
+    <path d="M95 448C238 402 330 399 430 436S626 520 770 483s255-130 423-182"/>
+    <path d="M276 128c63 111 121 195 211 259 92 66 189 83 321 87s278 40 418 171"/>
+    <path d="M275 844c103-115 174-212 245-288 77-82 170-120 274-110 110 11 211 91 351 263"/>
+  </g>
+
+  <!-- A single schematic route links the campus locations; it is not a street map. -->
+  <path class="campus-route" d="M258 218C306 313 307 369 357 409S468 542 535 680s96 15 176-56 87-138 139-169 132 55 187 173 78 160 121 211"/>
+  <path class="campus-route" d="M357 409C475 402 575 452 699 477s183-90 267-180"/>
+  <path class="campus-route" d="M535 680C479 704 441 728 398 756M711 624c118 33 222 88 326 192"/>
+
+  <!-- Campus markers. The central Beşevler area is highlighted. -->
+  <g aria-label="Yerleşke konumları">
+    <use href="#map-pin" x="242" y="178"/>
+    <use href="#map-pin" x="341" y="369"/>
+    <use href="#map-pin" x="950" y="257"/>
+    <use href="#map-pin-main" x="519" y="640"/>
+    <use href="#map-pin" x="695" y="584"/>
+    <use href="#map-pin" x="382" y="716"/>
+    <use href="#map-pin" x="820" y="415"/>
+    <use href="#map-pin" x="834" y="584"/>
+    <use href="#map-pin" x="1021" y="776"/>
+    <use href="#map-pin" x="1164" y="825"/>
+  </g>
+
+  <!-- Names use a restrained outline instead of label boxes. -->
+  <g class="place-name">
+    <text x="284" y="211">TUSAŞ Kahramankazan</text>
+    <text x="375" y="402">OSTİM</text>
+    <text x="991" y="286">Tıp Fakültesi</text>
+    <text x="552" y="621" style="fill:#F0D28E">Merkez</text>
+    <text x="728" y="617">Eczacılık</text>
+    <text x="284" y="749">Emek</text>
+    <text x="856" y="448">Maltepe</text>
+    <text x="870" y="617">Tunus</text>
+    <text x="1062" y="809">Çankaya</text>
+    <text x="1205" y="858">Gölbaşı</text>
+  </g>
+</svg>

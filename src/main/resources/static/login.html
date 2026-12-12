@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gazi Üniversitesi | Kampüs Talep Portalı</title>
+    <link rel="stylesheet" href="/css/language.css">
     <style>
         :root {
             --navy: #003B73;
@@ -23,37 +24,50 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: linear-gradient(160deg, #eef4fb 0%, var(--bg) 55%, #e6eff9 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.38fr) minmax(390px, 1fr);
+            background: var(--bg);
             color: var(--text);
         }
+        .welcome-panel {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(42px, 8vw, 120px);
+            color: #fff;
+            background: linear-gradient(135deg, #173f68 0%, #214d79 100%);
+        }
+        .welcome-panel::before { content:""; position:absolute; z-index:-1; inset:0; background:url("/images/gazi-yerleskeleri-sematik.svg") center / 100% 100% no-repeat; opacity:.48; pointer-events:none; }
+        .welcome-content { position:relative; z-index:1; width: min(100%, 700px); margin:auto; text-align:center; }
+        .welcome-title { max-width:none; margin:0 auto; font-size:clamp(2rem,3.8vw,3.15rem); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+        .auth-panel { min-width: 0; min-height: 100vh; display: grid; place-items: center; padding: 40px; }
         .card {
             background: var(--card);
             width: 100%;
-            max-width: 430px;
-            border-radius: 18px;
+            max-width: 410px;
+            border-radius: 14px;
             padding: 34px 32px;
             border: 1px solid var(--border);
-            box-shadow: 0 20px 45px rgba(0, 59, 115, 0.09);
+            box-shadow: 0 12px 32px rgba(16, 36, 58, 0.07);
         }
         .emblem {
             width: 58px;
             height: 58px;
             border-radius: 50%;
-            background: var(--navy);
-            color: #ffffff;
+            background: #fff;
+            border: 1px solid var(--border);
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: 1.1rem;
-            letter-spacing: 0.5px;
             margin: 0 auto 14px;
             box-shadow: 0 6px 16px rgba(0, 59, 115, 0.22);
         }
+        .emblem img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: left center; }
         h1 { margin: 0 0 4px; font-size: 1.35rem; text-align: center; color: var(--navy); font-weight: 800; }
         .subtitle { margin: 0 0 22px; text-align: center; color: var(--muted); font-size: 0.9rem; }
         .tabs {
@@ -109,6 +123,7 @@
             color: var(--muted);
             line-height: 1.45;
         }
+        .access-note { margin: 0 0 12px; }
         .alert {
             display: none;
             padding: 10px 13px;
@@ -119,13 +134,51 @@
         .alert.error { display: block; background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
         .alert.success { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
         .hidden { display: none; }
+        @media (max-width: 920px) {
+            body { grid-template-columns: 1fr; }
+            .welcome-panel { min-height: auto; padding: 54px clamp(24px, 7vw, 64px); }
+            .welcome-panel::before { inset:0; opacity:.25; }
+            .welcome-content { width:min(100%,620px); margin:auto; }
+            .welcome-title { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+            .auth-panel { min-height: auto; padding: 28px 20px 40px; }
+        }
+        @media (max-width: 560px) {
+            .welcome-panel { padding: 34px 22px; }
+            .welcome-panel::before { opacity:.16; }
+            .auth-panel { padding: 20px 14px 30px; }
+            .card { padding: 28px 22px; }
+        }
     </style>
 </head>
 <body>
+<div class="language-picker language-picker--page" data-language-picker>
+    <button class="language-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Dil: Türkçe">
+        <svg class="language-flag" data-language-flag="tr" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="3" fill="#d92735"/><circle cx="9.2" cy="8" r="4.4" fill="#fff"/><circle cx="10.7" cy="8" r="3.5" fill="#d92735"/><path d="m15.5 5.1.8 1.8 2 .2-1.5 1.3.5 1.9-1.8-1-1.7 1 .4-1.9-1.5-1.3 2-.2z" fill="#fff"/></svg>
+        <svg class="language-flag" data-language-flag="en" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="3" fill="#234477"/><path d="M1 1 23 15M23 1 1 15" stroke="#fff" stroke-width="3"/><path d="M1 1 23 15M23 1 1 15" stroke="#c83245" stroke-width="1.1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c83245" stroke-width="2.5"/></svg>
+        <svg class="language-trigger-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <div class="language-menu" role="menu" hidden>
+        <div class="language-menu-heading" data-language-heading>Arayüz dili</div>
+        <button class="language-option" type="button" role="menuitemradio" data-language-option="tr" aria-checked="true">
+            <svg class="language-flag" data-language-flag="tr" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="3" fill="#d92735"/><circle cx="9.2" cy="8" r="4.4" fill="#fff"/><circle cx="10.7" cy="8" r="3.5" fill="#d92735"/><path d="m15.5 5.1.8 1.8 2 .2-1.5 1.3.5 1.9-1.8-1-1.7 1 .4-1.9-1.5-1.3 2-.2z" fill="#fff"/> </svg>
+            Türkçe <span class="language-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="language-option" type="button" role="menuitemradio" data-language-option="en" aria-checked="false">
+            <svg class="language-flag" data-language-flag="en" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="3" fill="#234477"/><path d="M1 1 23 15M23 1 1 15" stroke="#fff" stroke-width="3"/><path d="M1 1 23 15M23 1 1 15" stroke="#c83245" stroke-width="1.1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c83245" stroke-width="2.5"/></svg>
+            English <span class="language-check" aria-hidden="true"></span>
+        </button>
+    </div>
+</div>
+<aside class="welcome-panel" aria-label="Kampüs Talep Portalı hakkında">
+    <div class="welcome-content">
+        <h2 class="welcome-title" id="welcomeTitle">Kampüs Talep Portalı</h2>
+    </div>
+</aside>
+<main class="auth-panel">
 <div class="card">
-    <div class="emblem">GÜ</div>
-    <h1>Gazi Üniversitesi</h1>
-    <p class="subtitle">Kampüs Talep Portalı</p>
+    <div class="emblem"><img src="/images/gazi-universitesi.png" alt="Gazi Üniversitesi amblemi" width="58" height="58"></div>
+    <h1 id="universityTitle">Gazi Üniversitesi</h1>
+    <p class="subtitle" id="pageSubtitle">Kampüs Talep Portalı</p>
 
     <div class="tabs">
         <button class="tab active" id="tabLogin" type="button" onclick="switchTab('login')">Giriş Yap</button>
@@ -135,29 +188,93 @@
     <div id="alertBox" class="alert"></div>
 
     <form id="loginForm">
-        <label for="loginEmail">Öğrenci E-postası</label>
+        <label id="loginEmailLabel" for="loginEmail">Öğrenci E-postası</label>
         <input id="loginEmail" type="email" placeholder="23161718987@gazi.edu.tr" required>
-        <label for="loginPassword">Şifre</label>
+        <label id="loginPasswordLabel" for="loginPassword">Şifre</label>
         <input id="loginPassword" type="password" placeholder="••••••" required>
-        <button class="btn" type="submit">Giriş Yap</button>
+        <button class="btn" id="loginSubmit" type="submit">Giriş Yap</button>
     </form>
 
     <form id="registerForm" class="hidden">
-        <label for="regAd">Ad Soyad</label>
+        <label id="regNameLabel" for="regAd">Ad Soyad</label>
         <input id="regAd" type="text" placeholder="Zeynep Yılmaz" required>
-        <label for="regEmail">Öğrenci E-postası</label>
+        <label id="regEmailLabel" for="regEmail">Öğrenci E-postası</label>
         <input id="regEmail" type="email" placeholder="23161718987@gazi.edu.tr" required>
-        <label for="regPassword">Şifre (en az 6 karakter)</label>
+        <label id="regPasswordLabel" for="regPassword">Şifre (en az 6 karakter)</label>
         <input id="regPassword" type="password" minlength="6" placeholder="••••••" required>
-        <button class="btn" type="submit">Hesap Oluştur</button>
+        <button class="btn" id="registerSubmit" type="submit">Hesap Oluştur</button>
     </form>
 
     <div class="hint">
-        Yalnızca öğrenci numaralı <b>@gazi.edu.tr</b> adresleri ile kayıt olunabilir.
+        <p class="access-note" id="registrationNote">Yalnızca öğrenci numaralı <b>@gazi.edu.tr</b> adresleri ile kayıt olunabilir.</p>
+        <br><a id="staffLoginLink" href="/personel.html">Personel ve yönetici girişi</a>
     </div>
 </div>
+</main>
 
+<script src="/js/language.js"></script>
 <script>
+    const loginText = {
+        tr: {
+            title: "Gazi Üniversitesi | Kampüs Talep Portalı", university: "Gazi Üniversitesi", portal: "Kampüs Talep Portalı",
+            login: "Giriş Yap", register: "Kayıt Ol", studentEmail: "Öğrenci E-postası", password: "Şifre",
+            name: "Ad Soyad", passwordRule: "Şifre (en az 6 karakter)", createAccount: "Hesap Oluştur",
+            registrationNote: "Yalnızca öğrenci numaralı <b>@gazi.edu.tr</b> adresleri ile kayıt olunabilir.",
+            staffLink: "Personel ve yönetici girişi", invalidLogin: "E-posta veya şifre hatalı.",
+            studentOnly: "Bu ekran yalnızca öğrenci girişi içindir.",
+            studentEmailError: "Lütfen öğrenci numaranızla biten @gazi.edu.tr adresinizi girin (Örn: 23161718987@gazi.edu.tr).",
+            registerError: "Kayıt oluşturulamadı.", registerSuccess: "Kaydınız tamamlandı. Şimdi şifrenizle giriş yapabilirsiniz."
+        },
+        en: {
+            title: "Gazi University | Campus Request Portal", university: "Gazi University", portal: "Campus Request Portal",
+            login: "Sign in", register: "Create account", studentEmail: "Student email", password: "Password",
+            name: "Full name", passwordRule: "Password (at least 6 characters)", createAccount: "Create account",
+            registrationNote: "Registration is available only with a student-number <b>@gazi.edu.tr</b> address.",
+            staffLink: "Staff and administrator sign in", invalidLogin: "Invalid email or password.",
+            studentOnly: "This page is for student sign-in only.",
+            studentEmailError: "Enter your @gazi.edu.tr address with your student number (e.g. 23161718987@gazi.edu.tr).",
+            registerError: "We couldn't create your account.", registerSuccess: "Registration is complete. You can now sign in."
+        }
+    };
+
+    function applyLoginLanguage(language = window.getPortalLanguage()) {
+        const t = loginText[language] || loginText.tr;
+        document.documentElement.lang = language;
+        document.title = t.title;
+        document.getElementById("universityTitle").textContent = t.university;
+        document.getElementById("welcomeTitle").textContent = t.portal;
+        document.getElementById("pageSubtitle").textContent = t.portal;
+        document.getElementById("tabLogin").textContent = t.login;
+        document.getElementById("tabRegister").textContent = t.register;
+        document.getElementById("loginEmailLabel").textContent = t.studentEmail;
+        document.getElementById("loginPasswordLabel").textContent = t.password;
+        document.getElementById("loginSubmit").textContent = t.login;
+        document.getElementById("regNameLabel").textContent = t.name;
+        document.getElementById("regEmailLabel").textContent = t.studentEmail;
+        document.getElementById("regPasswordLabel").textContent = t.passwordRule;
+        document.getElementById("registerSubmit").textContent = t.createAccount;
+        document.getElementById("registrationNote").innerHTML = t.registrationNote;
+        document.getElementById("staffLoginLink").textContent = t.staffLink;
+        document.getElementById("regAd").placeholder = language === "en" ? "Jane Doe" : "Zeynep Yılmaz";
+    }
+    document.addEventListener("portal-language-change", event => applyLoginLanguage(event.detail.language));
+    applyLoginLanguage();
+
+    async function apiFetch(url, options = {}) {
+        const method = (options.method || "GET").toUpperCase();
+        if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+            await fetch("/api/auth/csrf");
+            const csrfCookie = document.cookie.split(";").map(part => part.trim())
+                .find(part => part.startsWith("XSRF-TOKEN="));
+            if (!csrfCookie) throw new Error("Güvenlik anahtarı alınamadı.");
+            const token = decodeURIComponent(csrfCookie.slice("XSRF-TOKEN=".length));
+            const headers = new Headers(options.headers || {});
+            headers.set("X-XSRF-TOKEN", token);
+            options = { ...options, headers };
+        }
+        return fetch(url, options);
+    }
+
     const alertBox = document.getElementById("alertBox");
     const studentEmailRegex = /^[0-9]+@gazi\.edu\.tr$/i;
 
@@ -189,7 +306,7 @@
         }
     }
 
-    fetch("/api/auth/me").then(res => {
+    apiFetch("/api/auth/me").then(res => {
         if (res.ok) window.location.href = "/sikayetler.html";
     });
 
@@ -197,20 +314,20 @@
         e.preventDefault();
         clearAlert();
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        const res = await fetch("/api/auth/login", {
+        const res = await apiFetch("/api/auth/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, sifre: document.getElementById("loginPassword").value })
         });
         if (!res.ok) {
-            showAlert(await extractError(res, "E-posta veya şifre hatalı."), "error");
+            showAlert(loginText[window.getPortalLanguage()].invalidLogin, "error");
             return;
         }
-        const meRes = await fetch("/api/auth/me");
+        const meRes = await apiFetch("/api/auth/me");
         const me = await meRes.json();
         if (me.rol !== "bildiren") {
-            await fetch("/api/auth/logout", { method: "POST" });
-            showAlert("Bu ekran yalnızca öğrenci girişi içindir.", "error");
+            await apiFetch("/api/auth/logout", { method: "POST" });
+            showAlert(loginText[window.getPortalLanguage()].studentOnly, "error");
             return;
         }
         window.location.href = "/sikayetler.html";
@@ -221,10 +338,10 @@
         clearAlert();
         const email = document.getElementById("regEmail").value.trim().toLowerCase();
         if (!studentEmailRegex.test(email)) {
-            showAlert("Lütfen öğrenci numaranızla biten @gazi.edu.tr adresinizi girin (Örn: 23161718987@gazi.edu.tr).", "error");
+            showAlert(loginText[window.getPortalLanguage()].studentEmailError, "error");
             return;
         }
-        const res = await fetch("/api/auth/register", {
+        const res = await apiFetch("/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -237,9 +354,9 @@
             switchTab("login");
             document.getElementById("loginEmail").value = email;
             document.getElementById("loginPassword").value = "";
-            showAlert("Kaydınız tamamlandı. Şimdi şifrenizle giriş yapabilirsiniz.", "success");
+            showAlert(loginText[window.getPortalLanguage()].registerSuccess, "success");
         } else {
-            showAlert(await extractError(res, "Kayıt oluşturulamadı."), "error");
+            showAlert(loginText[window.getPortalLanguage()].registerError, "error");
         }
     });
 </script>

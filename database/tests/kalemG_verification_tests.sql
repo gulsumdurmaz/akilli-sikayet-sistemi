@@ -1,4 +1,7 @@
--- Onceki test calismalarindan kalan kayitlari temizle (tekrar calistirilabilir test)
+-- Bu doğrulama senaryosu kendi veritabanı değişikliklerini geri alır.
+BEGIN;
+
+-- Önceki deneme kayıtlarını temizle; ROLLBACK sonunda bu silme de geri alınır.
 DELETE FROM sikayet WHERE baslik LIKE '[TEST]%';
 
 DO $$
@@ -22,14 +25,15 @@ DECLARE
     v_durum_kontrol VARCHAR(20);
     v_gecmis_sayisi BIGINT;
 BEGIN
-    SELECT id INTO v_bildiren_id FROM kullanici WHERE email = 'ogrenci@gazi.edu.tr';
+    SELECT id INTO v_bildiren_id FROM kullanici WHERE email = '23161718987@gazi.edu.tr';
     SELECT id INTO v_gorevli_id FROM kullanici WHERE email = 'yapi@gazi.edu.tr';
-    SELECT id INTO v_kategori_id FROM kategori WHERE ad = 'Aydinlatma ve Tesisat';
-    SELECT id INTO v_yapi_birim_id FROM birim WHERE ad = 'Yapi Isleri';
-    SELECT id INTO v_rektorluk_id FROM birim WHERE ad = 'Rektorluk';
+    SELECT id INTO v_kategori_id FROM kategori WHERE ad = 'Aydınlatma ve Tesisat';
+    SELECT id INTO v_yapi_birim_id FROM birim WHERE ad = 'Yapı İşleri';
+    SELECT id INTO v_rektorluk_id FROM birim WHERE ad = 'Rektörlük';
 
-    IF v_bildiren_id IS NULL OR v_gorevli_id IS NULL THEN
-        RAISE EXCEPTION 'Test kullanicilari bulunamadi! ogrenci@gazi.edu.tr ve yapi@gazi.edu.tr mevcut olmali.';
+    IF v_bildiren_id IS NULL OR v_gorevli_id IS NULL
+       OR v_kategori_id IS NULL OR v_yapi_birim_id IS NULL OR v_rektorluk_id IS NULL THEN
+        RAISE EXCEPTION 'Gerekli seed kayıtları bulunamadı. Önce database/init dosyalarını çalıştırın.';
     END IF;
 
     -- SENARYO 1: Otomatik birim yonlendirme + SLA son_tarih hesabi
@@ -41,7 +45,7 @@ BEGIN
     IF v_birim_kontrol <> v_yapi_birim_id OR v_son_tarih_kontrol IS NULL THEN
         RAISE EXCEPTION 'SENARYO 1 BASARISIZ: Otomatik birim veya SLA atanamadi.';
     END IF;
-    RAISE NOTICE 'SENARYO 1 BASARILI: Sikayet #% otomatik Yapi Isleri birimine yonlendi.', v_ana_id;
+    RAISE NOTICE 'SENARYO 1 BASARILI: Sikayet #% otomatik Yapı İşleri birimine yonlendi.', v_ana_id;
 
     -- SENARYO 2: pgvector anlamsal benzerlik ile ana kayda baglama ve destek artisi
     INSERT INTO sikayet (bildiren_id, kategori_id, baslik, metin, konum, embedding)
@@ -102,3 +106,5 @@ BEGIN
     RAISE NOTICE 'SENARYO 7 BASARILI: Ana sikayet cozulunce bagli sikayet #% de cozuldu. Toplam durum_gecmisi=%', v_benzer_id, v_gecmis_sayisi;
 END;
 $$;
+
+ROLLBACK;

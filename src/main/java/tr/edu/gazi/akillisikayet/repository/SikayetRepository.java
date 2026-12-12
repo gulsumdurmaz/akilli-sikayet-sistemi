@@ -59,6 +59,31 @@ public class SikayetRepository {
         return jdbcTemplate.queryForObject(sql, Long.class, bildirenId, kategoriId, baslik, metin, konum, vectorLiteral);
     }
 
+    public boolean isCategoryActive(long kategoriId) {
+        Boolean active = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM kategori WHERE id = ? AND aktif = TRUE)",
+                Boolean.class,
+                kategoriId);
+        return Boolean.TRUE.equals(active);
+    }
+
+    public boolean updateReporterComplaint(long id, long reporterId, String baslik, String metin, String konum, String embedding) {
+        return jdbcTemplate.update("""
+                UPDATE sikayet
+                SET baslik = ?, metin = ?, konum = ?, embedding = CAST(? AS vector)
+                WHERE id = ? AND bildiren_id = ? AND durum = 'acik'
+                """, baslik, metin, konum, embedding, id, reporterId) == 1;
+    }
+
+    public boolean deleteReporterComplaint(long id, long reporterId) {
+        return jdbcTemplate.update("""
+                DELETE FROM sikayet s
+                WHERE s.id = ? AND s.bildiren_id = ? AND s.durum = 'acik'
+                  AND s.ana_sikayet_id IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM sikayet child WHERE child.ana_sikayet_id = s.id)
+                """, id, reporterId) == 1;
+    }
+
     public Optional<Sikayet> findById(long id) {
         List<Sikayet> list = jdbcTemplate.query(BASE_SELECT + " WHERE s.id = ?", this::mapSikayet, id);
         return list.stream().findFirst();

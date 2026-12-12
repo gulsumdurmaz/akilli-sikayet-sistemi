@@ -26,13 +26,16 @@
         .layout { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
         aside { padding: 28px 18px; background: #15213a; color: white; }
         .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 30px; }
-        .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: #315ee8; font-weight: 800; }
+        .brand-mark { width: 42px; height: 42px; display: block; overflow: hidden; border-radius: 50%; border: 2px solid #fff; background: #fff; flex: 0 0 auto; }
+        .brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
         .brand strong { display: block; font-size: 15px; }
         .brand small { display: block; margin-top: 4px; color: #a9b5cb; font-size: 12px; }
         .nav-label { padding: 0 12px; margin: 12px 0 8px; color: #8795ae; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
         .nav-button { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 10px; padding: 12px; margin: 4px 0; color: #c7d0e0; background: transparent; text-align: left; }
         .nav-button:hover, .nav-button.active { color: #fff; background: #263757; }
-        .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+        .nav-icon { width: 22px; height: 20px; display: grid; place-items: center; flex: 0 0 22px; color: #aebbd0; }
+        .nav-button:hover .nav-icon, .nav-button.active .nav-icon { color: #fff; }
+        .nav-icon svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
         .sidebar-note { position: sticky; top: calc(100vh - 110px); margin: 44px 8px 0; color: #9eabc1; font-size: 12px; line-height: 1.6; }
         main { min-width: 0; padding: 38px clamp(20px, 5vw, 64px); }
         .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
@@ -101,13 +104,19 @@
 <div class="layout">
     <aside>
         <div class="brand">
-            <div class="brand-mark">A</div>
+            <div class="brand-mark"><img src="/images/gazi-universitesi.png" alt="Gazi Üniversitesi amblemi" width="42" height="42"></div>
             <div><strong>Akıllı Kampüs</strong><small>Şikâyet ve talep sistemi</small></div>
         </div>
         <div class="nav-label">Yönetim</div>
         <nav aria-label="Yönetim menüsü">
-            <button class="nav-button active" type="button" data-section="birimler"><span class="nav-icon">▦</span>Birimler</button>
-            <button class="nav-button" type="button" data-section="kategoriler"><span class="nav-icon">◇</span>Kategoriler</button>
+            <button class="nav-button active" type="button" data-section="birimler">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V20M2.5 20h19M8 8h2m4 0h2M8 12h2m4 0h2M10 20v-4h4v4"/></svg></span>
+                Birimler
+            </button>
+            <button class="nav-button" type="button" data-section="kategoriler">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0l-6.7-6.7V4h9.3l6.7 6.7a2 2 0 0 1 0 2.8Z"/><circle cx="8.5" cy="8.5" r="1"/></svg></span>
+                Kategoriler
+            </button>
         </nav>
         <p class="sidebar-note">Yönetim alanı<br>Birim ve kategori kayıtları</p>
     </aside>
@@ -130,7 +139,7 @@
                 <tbody id="table-body"><tr><td class="loading" colspan="4">Kayıtlar yükleniyor...</td></tr></tbody>
             </table>
         </div>
-        <p class="scope-note">Bu ilk arayüz birim ve kategori yönetimini içerir. Giriş, yetkilendirme ve şikâyet ekranları ekip planındaki sonraki geliştirmelerdir.</p>
+        <p class="scope-note"><a href="/sikayetler.html">Şikâyet ve talep paneline dön</a>. Menü ve işlemler kullanıcı rolünüze göre sınırlandırılır.</p>
     </main>
 </div>
 
@@ -168,6 +177,21 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
+    async function apiFetch(url, options = {}) {
+        const method = (options.method || "GET").toUpperCase();
+        if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+            await fetch("/api/auth/csrf");
+            const csrfCookie = document.cookie.split(";").map(part => part.trim())
+                .find(part => part.startsWith("XSRF-TOKEN="));
+            if (!csrfCookie) throw new Error("Güvenlik anahtarı alınamadı.");
+            const token = decodeURIComponent(csrfCookie.slice("XSRF-TOKEN=".length));
+            const headers = new Headers(options.headers || {});
+            headers.set("X-XSRF-TOKEN", token);
+            options = { ...options, headers };
+        }
+        return fetch(url, options);
+    }
+
     const state = { section: "birimler", units: [], unitsLoaded: false, editingId: null, toastTimer: null };
     const tableHead = document.getElementById("table-head");
     const tableBody = document.getElementById("table-body");
@@ -176,7 +200,7 @@
     const toast = document.getElementById("toast");
 
     async function api(url, options = {}) {
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
             ...options,
             headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
         });

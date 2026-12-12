@@ -5,6 +5,7 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tr.edu.gazi.akillisikayet.domain.Kategori;
 import tr.edu.gazi.akillisikayet.domain.KategoriRequest;
 import tr.edu.gazi.akillisikayet.service.KategoriService;
+import tr.edu.gazi.akillisikayet.security.CustomUserDetails;
 
 @RestController
 @RequestMapping("/api/kategoriler")
@@ -30,8 +32,15 @@ public class KategoriController {
     }
 
     @GetMapping
-    public List<Kategori> findAll(@RequestParam(required = false) String q) {
-        return service.findAll(q);
+    public List<Kategori> findAll(
+            @RequestParam(required = false) String q,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        List<Kategori> kategoriler = service.findAll(q);
+        if ("bildiren".equals(userDetails.getKullanici().rolAdi())) {
+            return kategoriler.stream().filter(Kategori::aktif).toList();
+        }
+        return kategoriler;
     }
 
     @GetMapping("/{id}")

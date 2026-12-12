@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -21,6 +22,7 @@ import tr.edu.gazi.akillisikayet.domain.SikayetFormlari.BirimAktarRequest;
 import tr.edu.gazi.akillisikayet.domain.SikayetFormlari.CreateRequest;
 import tr.edu.gazi.akillisikayet.domain.SikayetFormlari.DurumRequest;
 import tr.edu.gazi.akillisikayet.domain.SikayetFormlari.YanitRequest;
+import tr.edu.gazi.akillisikayet.domain.SikayetFormlari.UpdateRequest;
 import tr.edu.gazi.akillisikayet.security.CustomUserDetails;
 import tr.edu.gazi.akillisikayet.service.SikayetService;
 
@@ -51,8 +53,11 @@ public class SikayetController {
     }
 
     @GetMapping("/{id}")
-    public SikayetDetay getDetay(@PathVariable long id) {
-        return service.getDetay(id);
+    public SikayetDetay getDetay(
+            @PathVariable long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        return service.getDetay(id, userDetails.getKullanici());
     }
 
     @PostMapping
@@ -62,6 +67,24 @@ public class SikayetController {
     ) {
         Sikayet created = service.create(userDetails.getKullanici(), request);
         return ResponseEntity.created(URI.create("/api/sikayetler/" + created.id())).body(created);
+    }
+
+    @PutMapping("/{id}")
+    public Sikayet update(
+            @PathVariable long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody UpdateRequest request
+    ) {
+        return service.updateReporterComplaint(id, userDetails.getKullanici(), request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        service.deleteReporterComplaint(id, userDetails.getKullanici());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/destek")

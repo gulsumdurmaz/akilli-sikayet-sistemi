@@ -27,6 +27,20 @@ public final class SikayetFormlari {
     ) {
     }
 
+    public record UpdateRequest(
+            @NotBlank(message = "Baslik zorunludur.")
+            @Size(max = 150, message = "Baslik en fazla 150 karakter olabilir.")
+            String baslik,
+
+            @NotBlank(message = "Sikayet metni bos olamaz.")
+            String metin,
+
+            @NotBlank(message = "Konum bilgisi zorunludur.")
+            @Size(max = 150, message = "Konum en fazla 150 karakter olabilir.")
+            String konum
+    ) {
+    }
+
     public record YanitRequest(
             @NotBlank(message = "Yanit metni bos olamaz.")
             String metin

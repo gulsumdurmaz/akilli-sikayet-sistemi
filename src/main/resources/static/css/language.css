@@ -1,0 +1,31 @@
+.language-picker { position: relative; z-index: 80; }
+.language-picker--page { position: fixed; top: 20px; right: 24px; }
+.language-trigger {
+    min-width: 64px; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 4px 10px; border: 1px solid #dce5f0; border-radius: 999px; color: #243b53; background: #fff;
+    box-shadow: 0 4px 14px rgba(16,36,58,.08); cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.language-trigger:hover, .language-trigger[aria-expanded="true"] { background: #f8fafc; border-color: #b9c9da; }
+.language-trigger:focus-visible, .language-option:focus-visible { outline: 2px solid #2f5b86; outline-offset: 2px; }
+.language-trigger-chevron { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.language-flag { width: 20px; height: 14px; display: none; border-radius: 3px; flex: 0 0 auto; }
+.language-trigger[data-current-language="tr"] [data-language-flag="tr"],
+.language-trigger[data-current-language="en"] [data-language-flag="en"] { display: block; }
+.language-menu {
+    position: absolute; top: calc(100% + 9px); right: 0; width: 212px; padding: 7px;
+    border: 1px solid #e1e8f0; border-radius: 11px; background: #fff; color: #182b40;
+    box-shadow: 0 12px 30px rgba(16,36,58,.16);
+}
+.language-menu[hidden] { display: none; }
+.language-menu-heading { padding: 9px 10px 8px; color: #60758c; font-size: .75rem; font-weight: 650; }
+.language-option {
+    width: 100%; min-height: 40px; display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+    border: 0; border-radius: 7px; color: #243b53; background: transparent; text-align: left; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.language-option:hover { background: #f3f6f9; }
+.language-option[aria-checked="true"] { background: #f0f3f6; font-weight: 650; }
+.language-check { margin-left: auto; color: #526981; font-size: .86rem; }
+.language-picker--header .language-trigger { color: #fff; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.28); box-shadow: none; }
+.language-picker--header .language-trigger:hover, .language-picker--header .language-trigger[aria-expanded="true"] { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.48); }
+.language-picker--header .language-trigger-chevron { stroke: currentColor; }
+@media (max-width: 560px) { .language-picker--page { top: 12px; right: 12px; } }

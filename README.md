@@ -4,9 +4,13 @@ Kampüs içindeki şikâyet ve taleplerin kayıt altına alınması, ilgili biri
 
 ## Proje kapsamı
 
-Mevcut sürüm, PostgreSQL veritabanı üzerinde birim ve kategori yönetimini sağlar. Uygulama; bu kayıtları listelemek, aramak, oluşturmak, güncellemek ve silmek için bir REST API ile temel bir yönetim arayüzü sunar.
+Uygulama kampüs şikâyet ve taleplerini kaydeder, ilgili birimlere yönlendirir ve süreçlerini izler. Öğrenci kayıt/giriş ekranı ile görevli giriş ekranı ayrı; oturum açıldıktan sonra rolün yetkilerine göre ortak şikâyet paneli kullanılır. Yönetici, bu panelden birim/kategori yönetimine geçebilir.
 
-Veritabanı modeli ayrıca kullanıcı rolleri, şikâyetler, yanıtlar, durum geçmişi ve destek kayıtları için yapılar içerir. Kimlik doğrulama ve şikâyet yönetimi ekranları henüz ilk sürümün kapsamında değildir.
+Uygulamada kullanıcı, birim, kategori ve şikâyet verileri; şikâyet yanıtları, durum geçmişi ve destek ilişkileri bulunur. Birim ve kategori kayıtları için tam CRUD API'leri vardır. Bildirenler kendi açık şikâyetlerini düzenleyip silebilir; kapalı veya başka taleplere bağlanmış şikâyetler silinemez. Şikâyet panelinde listeleme, arama, destek, yanıt, durum ve birim atama işlemleri de bulunur.
+
+Arayüzlerde kullanılan Gazi Üniversitesi amblemi yerel olarak `src/main/resources/static/images/gazi-universitesi.png` dosyasında tutulur; dosya üniversitenin [resmî logo sayfasından](https://sosyalisler.gazi.edu.tr/view/page/288205/universitemiz-logosu) alınmıştır.
+
+Öğrenci ve personel girişlerinin sol panelinde, Gazi Üniversitesi'nin resmî [yerleşke listesine](https://gazi.edu.tr/view/page/169251) göre hazırlanmış şematik nokta haritası yerel olarak `src/main/resources/static/images/gazi-yerleskeleri-sematik.svg` dosyasında tutulur. Harita görsel amaçlıdır; ölçekli bir yol tarifi değildir.
 
 ## Teknoloji yığını
 
@@ -38,10 +42,13 @@ Docker gerekmez. Geliştirme ortamında PostgreSQL yerel olarak çalıştırıl�
    2. `02_triggers.sql`
    3. `03_procedures.sql`
    4. `04_seed.sql`
+   5. `05_kampus_hizmet_kategorileri.sql`
 
-4. İsteğe bağlı doğrulama için `database/tests/smoke_test.sql` dosyasını çalıştırın. Test işlemlerini transaction içinde yürütür ve sonunda `ROLLBACK` ile geri alır.
+4. İsteğe bağlı doğrulama için `database/tests/smoke_test.sql` veya `database/tests/kalemG_verification_tests.sql` dosyasını çalıştırın. Her iki doğrulama betiği de transaction içinde çalışır ve sonunda `ROLLBACK` ile değişiklikleri geri alır. Doğrulama senaryoları, önce başlangıç verilerinin yüklenmiş olmasını bekler.
 
 `01_schema.sql`, pgvector eklentisini etkinleştirmeyi dener. PostgreSQL kurulumunuzda pgvector bulunmuyorsa önce eklentiyi kurun. SQL dosyalarını başka bir veritabanı yerine mutlaka `akilli_sikayet` üzerinde çalıştırdığınızı kontrol edin.
+
+Mevcut veritabanına yeni kampüs hizmeti kategorilerini eklemek için yalnızca `05_kampus_hizmet_kategorileri.sql` dosyasını çalıştırmanız yeterlidir. Bu dosya tekrar çalıştırıldığında aynı kategori ve birimleri çoğaltmaz. Yerel geliştirme ortamındaki test hesapları yalnızca geliştirme amacıyla kullanılmalıdır.
 
 > Veritabanı parolanızı kaynak dosyalarına, Git'e veya herkese açık mesajlara eklemeyin.
 
@@ -70,7 +77,9 @@ Uygulamayı başlattıktan sonra temel yönetim arayüzünü [http://localhost:8
 | Kaynak | İşlemler |
 |---|---|
 | `/api/birimler` | Listeleme ve arama (`GET ?q=...`), oluşturma (`POST`), tek kayıt (`GET /{id}`), güncelleme (`PUT /{id}`), silme (`DELETE /{id}`) |
-| `/api/kategoriler` | Listeleme ve arama (`GET ?q=...`), oluşturma (`POST`), tek kayıt (`GET /{id}`), güncelleme (`PUT /{id}`), silme (`DELETE /{id}`) |
+| `/api/kategoriler` | Listeleme ve arama (`GET ?q=...`), oluşturma (`POST`), tek kayıt (`GET /{id}`), güncelleme (`PUT /{id}`), silme (`DELETE /{id}`); bildirenlere yalnızca aktif kategoriler döner |
+| `/api/sikayetler` | Listeleme/arama, oluşturma, ayrıntı, destek, yanıt, durum ve birim işlemleri; bildirenin kendi açık kaydında güncelleme (`PUT /{id}`) ve silme (`DELETE /{id}`) |
+| `/api/raporlar` | Yöneticiye açık birim performansı ve yoğunluk raporları |
 
 Örnek birim isteği:
 
@@ -92,7 +101,7 @@ Uygulamayı başlattıktan sonra temel yönetim arayüzünü [http://localhost:8
 }
 ```
 
-> Mevcut API'de kimlik doğrulama ve yetkilendirme bulunmamaktadır. Uygulamayı yalnızca yerel geliştirme ortamında kullanın; herkese açık bir ağa açmayın.
+> Uygulama oturum tabanlı kimlik doğrulama, rol kontrolleri ve CSRF koruması kullanır. Dağıtım öncesinde varsayılan test hesaplarını ve yerel veritabanı parolalarını değiştirin.
 
 ## Testler
 
@@ -114,4 +123,4 @@ src/
   test/       Otomatik testler
 ```
 
-Veritabanı tabloları, anahtarları ve ilişkileri için [veri sözlüğüne](database/data_dictionary.md) bakın.
+Veritabanı tabloları, anahtarları ve ilişkileri için [veri sözlüğüne](database/data_dictionary.md); kavramsal/mantıksal/fiziksel tasarım, normalizasyon ve UML özeti için [veritabanı tasarım belgesine](database/design_and_normalization.md) bakın.
